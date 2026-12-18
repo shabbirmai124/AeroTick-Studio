@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AeroTick CLI Preview</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: #0d1117;
+    }
+    .terminal {
+      width: 1060px;
+      border: 1px solid #30363d;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #161b22;
+      box-shadow: 0 24px 80px rgba(0, 0, 0, .42);
+    }
+    .titlebar {
+      height: 46px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 16px;
+      border-bottom: 1px solid #30363d;
+      background: #21262d;
+      color: #c9d1d9;
+      font-size: 14px;
+    }
+    .dot { width: 12px; height: 12px; border-radius: 50%; }
+    .red { background: #ff5f56; }
+    .yellow { background: #ffbd2e; }
+    .green { background: #27c93f; }
+    .title { margin-left: 8px; }
+    pre {
+      margin: 0;
+      min-height: 540px;
+      padding: 30px 34px;
+      color: #c9d1d9;
+      font: 18px/1.55 ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      white-space: pre-wrap;
+    }
+    .prompt { color: #58a6ff; }
+    .success { color: #3fb950; }
+    .label { color: #d2a8ff; }
+  </style>
+</head>
+<body>
+  <div class="terminal">
+    <div class="titlebar">
+      <span class="dot red"></span>
+      <span class="dot yellow"></span>
+      <span class="dot green"></span>
+      <span class="title">AeroTick Ultra v2.0 — aeroc</span>
+    </div>
+    <pre><span class="prompt">$</span> cargo run -p aeroc -- check examples/reference_body.aero
+
+<span class="success">Checked 'examples/reference_body.aero' — 0 errors, 0 warning(s).</span>
+  const G0: Scalar&lt;m/s^2&gt;
+  state Body (4 fields)
+  system Integrate(dt: s) [step(Body) -> next]
+  soa Body =&gt; 104 bytes/entity (24 B pad, 2x64B lines, 62.5% util)
+
+<span class="prompt">$</span> cargo run -p aeroc -- test examples/rocket_6dof.aero
+
+  <span class="success">[PASS]</span> rocket_6dof_units_and_tensors
+test result: 1 passed, 0 failed</pre>
+  </div>
+</body>
+</html>

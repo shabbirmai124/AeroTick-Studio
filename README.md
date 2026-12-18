@@ -1,8 +1,29 @@
 # AeroTick Ultra (v2.0) — Deterministic 6-DoF Physics DSL & SoA Compiler
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![CI](https://github.com/shabbirmai124/AeroTick-Studio/actions/workflows/ci.yml/badge.svg)](https://github.com/shabbirmai124/AeroTick-Studio/actions/workflows/ci.yml)
 
 **AeroTick Ultra (v2.0)** is a pure-Rust, deterministic, domain-specific systems programming language and 12-crate Cargo Edition 2024 compiler (`aeroc`) engineered for 6-DoF aerospace kinematics, flight simulation, robotics PID control, and multi-entity physics swarms.
+
+It checks physical dimensions, simulation state transitions, and deterministic-kernel constraints at compile time, then targets Cranelift JIT, LLVM IR, or a parallel Swarm VM.
+
+The compiler, VM, JIT backend, and language server are implemented in Rust. `.aero` files are AeroTick programs; the C11 and Godot materials are optional interoperability examples, not compiler dependencies.
+
+<p align="center">
+  <img src="public/assets/aistudio/aerotick-cli-preview.png" alt="AeroTick CLI showing a successful source check and passing physics test" width="900">
+</p>
+
+## Quick Start
+
+Install the Rust stable toolchain, then build, test, and check an example:
+
+```bash
+cargo test --workspace
+cargo run -p aeroc -- check examples/reference_body.aero
+cargo run -p aeroc -- test examples/rocket_6dof.aero
+```
+
+See [CLI workflows](#quick-start--verification-commands) for formatting, code generation, VM/JIT execution, benchmarks, and replay verification.
 
 AeroTick eliminates the three classic sources of physics simulation bugs at compile time:
 1. **Unit-Mismatch Disasters** — First-class 7-component SI dimensional analysis (`[m, kg, s, A, K, mol, cd]` + `rad`) verifies equations, `sqrt`/`cbrt` parity (`E0210`), `Quat`/`Mat3` tensor transforms, scaled aerospace conversions (`km`, `cm`, `mm`, `ft`, `in`, `deg`, `rpm`, `kn`, `kN`, `bar`, `atm`, `g0`), and custom `unit` aliases at compile time, erasing all unit metadata before codegen (**zero runtime cost**).
