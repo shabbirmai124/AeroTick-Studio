@@ -5,9 +5,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![CI](https://github.com/shabbirmai124/AeroTick-Studio/actions/workflows/ci.yml/badge.svg)](https://github.com/shabbirmai124/AeroTick-Studio/actions/workflows/ci.yml)
 
-AeroTick Ultra v2.0 is a Rust workspace for describing aerospace, robotics, and rigid-body physics systems. It combines physical-dimension checking, 6-DoF data types, deterministic execution, Structure-of-Arrays (SoA) lowering, native JIT or VM execution, replay checkpoints, C ABI generation, and a language server.
-
-The project is implemented entirely with Rust compiler and runtime infrastructure in the repository. `.aero` source files are first-class input files, while the C and Godot directories are interoperability examples.
+AeroTick Ultra v2.0 is a Rust workspace for building aerospace, robotics, and rigid-body physics systems. It combines physical-dimension checking, 6-DoF data types, deterministic execution, Structure-of-Arrays (SoA) lowering, native JIT or VM execution, replay checkpoints, C ABI generation, and a language server.
 
 <p align="center">
   <img src="public/assets/aistudio/aerotick-cli-preview.png" alt="AeroTick Ultra CLI preview" width="900">
@@ -15,33 +13,31 @@ The project is implemented entirely with Rust compiler and runtime infrastructur
 
 ## What Is Implemented
 
-The repository contains a complete end-to-end project scaffold and compiler pipeline:
+The repository is a complete 12-crate Rust workspace with an end-to-end frontend and runtime:
 
-- **Source frontend** — zero-copy Logos lexer, Chumsky parser, source spans, diagnostics, AST, and an ariadne renderer.
-- **Semantic analysis** — SI dimensional analysis, angular units, tensor and 6-DoF type checks, state safety rules, and compile-time allocation/recursion/loop constraints.
-- **Intermediate representation** — unit-erased MIR with bounded-loop support, 32-byte-aligned SoA layout information, optimization passes, and cache-line statistics.
-- **Backends** — LLVM IR emission and an optional LLVM/native-object backend, plus a Cranelift JIT backend and a Rayon-based Swarm VM.
-- **Execution modes** — `f64` and fixed-point `Q32.32` numeric modes, multi-threaded entity execution, benchmarks, inline tests, replay capture, and SHA-256 rollback verification.
-- **Integration** — generated C11/C++ headers, a C host example, a Godot GDExtension integration guide, and a JSON-RPC language server over stdio.
-- **Examples** — rigid-body integration, a 6-DoF rocket, quadcopter PID control, and an invalid-physics diagnostic showcase.
-- **Project quality** — workspace formatting, Clippy enforcement, unit/property/compile-fail tests, cross-platform GitHub Actions, and detailed in-code documentation.
+- **Source frontend:** zero-copy Logos lexer, Chumsky parser, source spans, AST, diagnostics, and ariadne rendering.
+- **Semantic analysis:** SI dimensional checking, angular units, tensor/6-DoF type checks, state safety, and compile-time allocation, recursion, and loop restrictions.
+- **Intermediate representation:** unit-erased MIR, 32-byte-aligned SoA layouts, bounded loops, optimization passes, and cache-line statistics.
+- **Backends:** LLVM IR emission, optional native LLVM object generation, Cranelift JIT compilation, and a Rayon Swarm VM.
+- **Execution:** `f64` and `Q32.32` fixed-point modes, multi-threaded entities, benchmarks, inline tests, replay capture, and SHA-256 rollback verification.
+- **Integration:** generated C11/C++ headers, a C host example, a Godot GDExtension guide, and a JSON-RPC language server over stdio.
+- **Examples:** rigid-body integration, a 6-DoF rocket, quadcopter PID control, and invalid-physics diagnostics.
+- **Quality:** formatting, strict Clippy, workspace tests, property tests, compile-fail tests, and Linux/macOS/Windows CI.
 
-### Physical Safety
+## Physical Safety Guarantees
 
-AeroTick catches common simulation defects before execution:
+AeroTick catches common simulation defects at compile time:
 
 1. Unit mismatches and incompatible quantities.
 2. Invalid `sqrt` or `cbrt` dimensions.
-3. Writes or reads to the wrong state buffer inside `step`.
+3. Writes or reads from the wrong state buffer inside `step`.
 4. Uninitialized `next` fields and unwritten state fields.
-5. Heap allocation, recursion, and unbounded loops in deterministic kernels.
+5. Heap allocation, recursion, and unbounded loops inside deterministic kernels.
 6. Structural mismatches between scalars, vectors, quaternions, matrices, and booleans.
 
-Units are erased after semantic checking, so the runtime does not carry unit metadata.
+Physical dimensions are erased after semantic analysis, so runtime execution carries no unit metadata or runtime dimensional-cost.
 
-## Quick Start
-
-### Prerequisites
+## Prerequisites
 
 - Rust stable
 - Cargo
@@ -52,27 +48,27 @@ Optional:
 - LLVM 18, 19, or 20 for native object emission
 - A C11 compiler for the C host example
 
-### Build and Test
+## Quick Start
 
 ```bash
+# Format, lint, and test the workspace
 cargo fmt --all -- --check
 cargo clippy --workspace --all-targets -- -D warnings
 cargo test --workspace
-```
 
-### Check and Test `.aero` Programs
-
-```bash
+# Check example physics programs
 cargo run -p aeroc -- check examples/reference_body.aero
 cargo run -p aeroc -- check examples/rocket_6dof.aero
 cargo run -p aeroc -- check examples/quadcopter_pid.aero
+
+# Run built-in test blocks
 cargo run -p aeroc -- test examples/rocket_6dof.aero
 cargo run -p aeroc -- test examples/quadcopter_pid.aero
 ```
 
-The `test` command executes built-in test blocks and reports pass/fail output.
+## CLI Workflows
 
-### Emit MIR and Integration Files
+### MIR, LLVM IR, and C ABI
 
 ```bash
 cargo run -p aeroc -- emit-ir --opt --stats examples/rocket_6dof.aero
@@ -80,9 +76,7 @@ cargo run -p aeroc -- emit-ir --llvm examples/reference_body.aero
 cargo run -p aeroc -- emit-header examples/reference_body.aero -o aerotick.h
 ```
 
-Generated headers include SoA layouts and compile-time C layout assertions.
-
-### Run the VM or JIT
+### VM and JIT Execution
 
 ```bash
 cargo run --release -p aeroc -- run examples/reference_body.aero --ticks 1000 --entities 100
@@ -90,40 +84,40 @@ cargo run --release -p aeroc -- run examples/rocket_6dof.aero --jit --ticks 1000
 cargo run --release -p aeroc -- run examples/reference_body.aero --mode fixed64 --ticks 1000 --threads 4
 ```
 
-`jit` uses the Cranelift backend; the default Swarm execution path uses the Rayon VM.
+`--jit` selects the Cranelift backend. The default Swarm execution path uses the Rayon VM.
 
-### Benchmark and Replay
+### Benchmarks and Replay
 
 ```bash
 cargo run --release -p aeroc -- bench examples/reference_body.aero --entities 1000 --ticks 1000 --jit --threads 4
 cargo run --release -p aeroc -- replay examples/reference_body.aero --ticks 10000 --checkpoint-every 1000 --verify-rollback
 ```
 
-Replay files use canonical little-endian data and SHA-256 verification to support deterministic checkpoint rollback.
+Replay output is designed to be deterministic and uses canonical little-endian data with SHA-256 verification for checkpoint rollback.
 
-### Format and the Language Server
+### Formatter and Language Server
 
 ```bash
 cargo run -p aeroc -- fmt --check examples/rocket_6dof.aero
 cargo run -p aerotick-lsp
 ```
 
-The language server communicates through JSON-RPC over stdio. It provides diagnostics, hover information, and document symbols to compatible editors.
+The language server communicates using JSON-RPC over stdio and provides diagnostics, hover information, and document symbols.
 
-## CLI Commands
+Use `cargo run -p aeroc -- --help` for top-level options and `cargo run -p aeroc -- <command> --help` for command-specific options.
+
+## CLI Command Reference
 
 | Command | Purpose |
 |---|---|
-| `check <file>` | Parse and semantically validate an AeroTick source file |
+| `check <file>` | Parse and semantically validate a source file |
 | `test <file>` | Execute built-in physics test blocks |
-| `emit-ir <file>` | Print MIR or LLVM IR, with optional optimization statistics |
+| `emit-ir <file>` | Print MIR or LLVM IR and optional optimization statistics |
 | `emit-header <file>` | Generate a C11/C++ ABI header |
-| `run <file>` | Execute a compiled kernel through the VM or JIT |
+| `run <file>` | Execute through the VM or Cranelift JIT |
 | `bench <file>` | Measure throughput across entities and ticks |
 | `replay <file>` | Create and verify deterministic replay checkpoints |
 | `fmt <file>` | Check or format AeroTick source |
-
-Run `cargo run -p aeroc -- --help` for the current top-level options and `cargo run -p aeroc -- <command> --help` for command-specific flags.
 
 ## Language Overview
 
@@ -141,12 +135,12 @@ Supported dimensions include mass, length, time, current, temperature, amount, l
 
 ### 6-DoF Types
 
-- `Vec3<U>` — three-component vector with SIMD padding.
-- `Quat` — unit quaternion used for rotation.
-- `Mat3<U>` — 3 x 3 tensor/matrix type used for inertia and transformations.
-- `Scalar<U>` — dimensioned scalar value.
+- `Vec3<U>`: three-component vector with SIMD padding.
+- `Quat`: unit quaternion used for rotation.
+- `Mat3<U>`: 3 x 3 tensor/matrix type used for inertia and transformations.
+- `Scalar<U>`: dimensioned scalar value.
 
-Available quaternion, vector, and matrix operations include dot/cross/norm, normalization, quaternion conjugation/normalization/integration, quaternion rotation, and matrix inversion, transpose, construction, and diagonal construction.
+Available operations include dot/cross/norm, normalization, quaternion conjugation and integration, quaternion rotation, matrix inversion/transpose/construction, and bounded `clamp` and `select` helpers.
 
 ### Pure Functions and Deterministic Kernels
 
@@ -200,7 +194,7 @@ Lexer -> Parser -> Semantic Analysis -> MIR Lowering -> Optimization
                                               C/C++ ABI header
 ```
 
-The frontend and runtime crates are separated into small Cargo packages so each stage can be tested independently and reused by the CLI or language server.
+The frontend and runtime are separated into small Cargo crates so that each stage can be tested independently and reused by the CLI or language server.
 
 ## Diagnostic Reference
 
@@ -248,13 +242,12 @@ AeroTick-Studio/
 │   └── invalid_physics.aero      # Diagnostic showcase
 ├── public/assets/                # README and documentation media
 ├── Cargo.toml                    # 12-crate Cargo workspace
-├── CHANGELOG.md                  # Release history
 └── LICENSE                       # MIT license
 ```
 
 ## Native LLVM Backend
 
-LLVM support is feature-gated. Enable the LLVM version matching the installed toolchain:
+LLVM support is feature-gated. Select the LLVM version matching your installed toolchain:
 
 ```bash
 cargo run -p aeroc --features llvm18 -- emit-ir --llvm examples/reference_body.aero
@@ -262,13 +255,11 @@ cargo run -p aeroc --features llvm19 -- emit-ir --llvm examples/reference_body.a
 cargo run -p aeroc --features llvm20 -- emit-ir --llvm examples/reference_body.aero
 ```
 
-Exact LLVM availability depends on the host system and the compiled inkwell feature configuration.
+Exact LLVM availability depends on the host and the compiled inkwell feature configuration.
 
 ## CI
 
-GitHub Actions runs on Linux, macOS, and Windows. The pipeline checks formatting, runs Clippy with warnings denied, executes the complete workspace tests, and smoke-tests core CLI workflows.
-
-See [CHANGELOG.md](CHANGELOG.md) for the release history and implementation notes.
+GitHub Actions runs formatting, Clippy with warnings denied, the complete workspace tests, and core CLI smoke tests on Linux, macOS, and Windows.
 
 ## Author
 
