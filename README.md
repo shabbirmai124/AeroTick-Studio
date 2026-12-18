@@ -224,3 +224,5 @@ cc -std=c11 -O3 bindings/c_example/main.c body.o -lm -o aerotick_c_host
 ## License
 
 This project is licensed under the **MIT License** — see [`LICENSE`](LICENSE) for full details.
+
+Created by [Md Shabbir Mia](mailto:shabbirmia520@gmail.com).
