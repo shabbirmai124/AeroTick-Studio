@@ -185,6 +185,20 @@ fn handle_request<W: Write>(
                 send_lsp_message(writer, &notif)?;
             }
         }
+        "textDocument/didClose" => {
+            if let Some(uri) = msg
+                .pointer("/params/textDocument/uri")
+                .and_then(|v| v.as_str())
+            {
+                docs.remove(uri);
+                let notif = json!({
+                    "jsonrpc": "2.0",
+                    "method": "textDocument/publishDiagnostics",
+                    "params": { "uri": uri, "diagnostics": [] }
+                });
+                send_lsp_message(writer, &notif)?;
+            }
+        }
         "textDocument/hover" => {
             let mut result = Value::Null;
             if let (Some(uri), Some(line), Some(col)) = (
@@ -338,5 +352,34 @@ mod tests {
         assert!(stream.contains("publishDiagnostics"));
         assert!(stream.contains("Scalar<m/s^2>"));
         assert!(stream.contains("\"pos\""));
+    }
+
+    #[test]
+    fn clears_document_state_and_diagnostics_on_close() {
+        let uri = "file:///test.aero";
+        let mut docs = HashMap::new();
+        docs.insert(
+            uri.to_string(),
+            DocState {
+                text: "const G: m/s^2 = 9.8 m/s^2;".to_string(),
+                symbols: Vec::new(),
+            },
+        );
+        let mut out = Vec::new();
+        let close_msg = json!({
+            "jsonrpc": "2.0",
+            "method": "textDocument/didClose",
+            "params": { "textDocument": { "uri": uri } }
+        });
+
+        assert!(matches!(
+            handle_request(&close_msg, &mut docs, &mut out),
+            Ok(true)
+        ));
+        assert!(!docs.contains_key(uri));
+
+        let response = String::from_utf8_lossy(&out);
+        assert!(response.contains("\"method\":\"textDocument/publishDiagnostics\""));
+        assert!(response.contains("\"diagnostics\":[]"));
     }
 }
