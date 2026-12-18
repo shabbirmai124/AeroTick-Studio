@@ -60,6 +60,7 @@ cargo test --workspace
 cargo run -p aeroc -- check examples/reference_body.aero
 cargo run -p aeroc -- check examples/rocket_6dof.aero
 cargo run -p aeroc -- check examples/quadcopter_pid.aero
+cargo run -p aeroc -- check examples/rocket_6dof.aero --json
 
 # Run built-in test blocks
 cargo run -p aeroc -- test examples/rocket_6dof.aero
@@ -110,7 +111,7 @@ Use `cargo run -p aeroc -- --help` for top-level options and `cargo run -p aeroc
 
 | Command | Purpose |
 |---|---|
-| `check <file>` | Parse and semantically validate a source file |
+| `check <file> [--json]` | Parse and semantically validate a source file; optionally emit a JSON report |
 | `test <file>` | Execute built-in physics test blocks |
 | `emit-ir <file>` | Print MIR or LLVM IR and optional optimization statistics |
 | `emit-header <file>` | Generate a C11/C++ ABI header |

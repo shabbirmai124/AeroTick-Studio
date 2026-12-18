@@ -27,3 +27,4 @@ aerotick-sema = { path = "../aerotick-sema" }
 aerotick-span = { path = "../aerotick-span" }
 aerotick-vm = { path = "../aerotick-vm" }
 clap.workspace = true
+serde_json.workspace = true

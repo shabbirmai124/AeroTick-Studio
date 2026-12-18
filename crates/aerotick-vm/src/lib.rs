@@ -29,6 +29,8 @@ pub enum VmError {
     MissingLayout(String),
     #[error("Checkpoint state layout mismatch")]
     CheckpointMismatch,
+    #[error("Timestep must be finite and greater than zero")]
+    InvalidDt,
     #[error("Failed to build rayon thread pool: {0}")]
     ThreadPool(String),
 }
@@ -169,11 +171,15 @@ impl VmCheckpoint {
                 .try_into()
                 .map_err(|_| VmError::CheckpointMismatch)?,
         );
-        let count = u64::from_le_bytes(
+        if !sim_time.is_finite() {
+            return Err(VmError::CheckpointMismatch);
+        }
+        let count = usize::try_from(u64::from_le_bytes(
             read_slice(8, &mut cursor)?
                 .try_into()
                 .map_err(|_| VmError::CheckpointMismatch)?,
-        ) as usize;
+        ))
+        .map_err(|_| VmError::CheckpointMismatch)?;
         let name_len = u32::from_le_bytes(
             read_slice(4, &mut cursor)?
                 .try_into()
@@ -181,16 +187,17 @@ impl VmCheckpoint {
         ) as usize;
         let state_name = String::from_utf8(read_slice(name_len, &mut cursor)?.to_vec())
             .map_err(|_| VmError::CheckpointMismatch)?;
-        let raw_len = u64::from_le_bytes(
+        let raw_len = usize::try_from(u64::from_le_bytes(
             read_slice(8, &mut cursor)?
                 .try_into()
                 .map_err(|_| VmError::CheckpointMismatch)?,
-        ) as usize;
+        ))
+        .map_err(|_| VmError::CheckpointMismatch)?;
         let raw_bytes = read_slice(raw_len, &mut cursor)?.to_vec();
         let sha_bytes = read_slice(64, &mut cursor)?;
         let sha256_hex =
             String::from_utf8(sha_bytes.to_vec()).map_err(|_| VmError::CheckpointMismatch)?;
-        if hash_bytes_hex(&raw_bytes) != sha256_hex {
+        if cursor != bytes.len() || hash_bytes_hex(&raw_bytes) != sha256_hex {
             return Err(VmError::CheckpointMismatch);
         }
         Ok(Self {
@@ -223,6 +230,9 @@ impl DeterministicVm {
         dt: f64,
         mode: NumericMode,
     ) -> Result<Self, VmError> {
+        if !dt.is_finite() || dt <= 0.0 {
+            return Err(VmError::InvalidDt);
+        }
         let system = mir.systems.first().ok_or(VmError::NoSystem)?.clone();
         let layout = mir
             .layouts
@@ -467,23 +477,41 @@ impl DeterministicVm {
     }
 
     pub fn restore_checkpoint(&mut self, cp: &VmCheckpoint) -> Result<(), VmError> {
-        if cp.state_name != self.layout.state_name || cp.count != self.count {
+        let expected_values = self.layout.fields.iter().try_fold(0usize, |total, field| {
+            field
+                .lanes
+                .checked_mul(self.count)
+                .and_then(|field_values| total.checked_add(field_values))
+        });
+        let expected_bytes = expected_values.and_then(|values| values.checked_mul(8));
+        if cp.state_name != self.layout.state_name
+            || cp.count != self.count
+            || !cp.sim_time.is_finite()
+            || expected_bytes != Some(cp.raw_bytes.len())
+            || hash_bytes_hex(&cp.raw_bytes) != cp.sha256_hex
+        {
             return Err(VmError::CheckpointMismatch);
         }
+
+        let (raw_values, remainder) = cp.raw_bytes.as_chunks::<8>();
+        if !remainder.is_empty() {
+            return Err(VmError::CheckpointMismatch);
+        }
+        let values = raw_values
+            .iter()
+            .copied()
+            .map(f64::from_le_bytes)
+            .collect::<Vec<_>>();
+        let mut restored = alloc_buf(&self.layout, self.count);
         let mut offset = 0usize;
         for f in &self.layout.fields {
-            if let Some(arr) = self.prev_buf.fields.get_mut(&f.name) {
-                for slot in arr.iter_mut() {
-                    if offset + 8 > cp.raw_bytes.len() {
-                        return Err(VmError::CheckpointMismatch);
-                    }
-                    let mut bytes = [0u8; 8];
-                    bytes.copy_from_slice(&cp.raw_bytes[offset..offset + 8]);
-                    *slot = f64::from_le_bytes(bytes);
-                    offset += 8;
-                }
+            if let Some(arr) = restored.fields.get_mut(&f.name) {
+                let end = offset + arr.len();
+                arr.copy_from_slice(&values[offset..end]);
+                offset = end;
             }
         }
+        self.prev_buf = restored;
         self.tick = cp.tick;
         self.sim_time = cp.sim_time;
         Ok(())
@@ -1286,5 +1314,54 @@ mod tests {
         let reports = run_mir_tests(&mir);
         assert_eq!(reports.len(), 1);
         assert!(reports[0].passed, "{:?}", reports[0].message);
+    }
+
+    #[test]
+    fn rejects_corrupt_checkpoints_without_mutating_vm_state() {
+        let mir = compile_mir(include_str!("../../../examples/reference_body.aero"));
+        let Ok(mut vm) = DeterministicVm::new(&mir, 2, 0.01, NumericMode::Float64) else {
+            panic!("vm init failed");
+        };
+        vm.step_tick();
+        let original_hash = vm.state_sha256_hex();
+        let original_tick = vm.tick;
+
+        let mut checkpoint = vm.save_checkpoint();
+        checkpoint
+            .raw_bytes
+            .truncate(checkpoint.raw_bytes.len() - 8);
+        assert!(matches!(
+            vm.restore_checkpoint(&checkpoint),
+            Err(VmError::CheckpointMismatch)
+        ));
+        assert_eq!(vm.state_sha256_hex(), original_hash);
+        assert_eq!(vm.tick, original_tick);
+
+        let mut tampered = vm.save_checkpoint();
+        tampered.raw_bytes[0] ^= 1;
+        assert!(matches!(
+            vm.restore_checkpoint(&tampered),
+            Err(VmError::CheckpointMismatch)
+        ));
+        assert_eq!(vm.state_sha256_hex(), original_hash);
+
+        let valid = vm.save_checkpoint();
+        let mut serialized = valid.to_bytes();
+        serialized.push(0);
+        assert!(matches!(
+            VmCheckpoint::from_bytes(&serialized),
+            Err(VmError::CheckpointMismatch)
+        ));
+    }
+
+    #[test]
+    fn rejects_non_positive_or_non_finite_timesteps() {
+        let mir = compile_mir(include_str!("../../../examples/reference_body.aero"));
+        for dt in [0.0, -0.01, f64::NAN, f64::INFINITY] {
+            assert!(matches!(
+                DeterministicVm::new(&mir, 1, dt, NumericMode::Float64),
+                Err(VmError::InvalidDt)
+            ));
+        }
     }
 }

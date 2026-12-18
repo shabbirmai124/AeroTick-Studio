@@ -5,9 +5,10 @@ use aerotick_abi::emit_c_header;
 use aerotick_codegen_llvm::emit_llvm_ir;
 use aerotick_mir::{MirProgram, lower_to_mir_with_opt};
 use aerotick_sema::{HirProgram, analyze};
-use aerotick_span::{Diagnostic, Severity};
+use aerotick_span::{Diagnostic, Severity, offset_to_line_col};
 use aerotick_vm::{DeterministicVm, NumericMode, VmCheckpoint, run_mir_tests};
 use clap::{Parser, Subcommand, ValueEnum};
+use serde_json::json;
 use std::fs;
 use std::path::PathBuf;
 use std::process::ExitCode;
@@ -36,6 +37,9 @@ enum Commands {
     Check {
         /// Path to the .aero file to verify.
         file: PathBuf,
+        /// Emit a machine-readable JSON report.
+        #[arg(long)]
+        json: bool,
     },
     /// Emit unit-erased SoA MIR (default) or deterministic LLVM IR (`--llvm`).
     EmitIr {
@@ -285,6 +289,120 @@ pub fn check_source(filename: &str, source: &str) -> Result<String, String> {
     Ok(out)
 }
 
+/// Runs checking pipeline and returns a machine-readable JSON report.
+pub fn check_source_json(filename: &str, source: &str) -> (serde_json::Value, bool) {
+    let (tokens, mut diags) = aerotick_lexer::lex(source);
+    let (ast_opt, parse_diags) = aerotick_parser::parse(&tokens, source.len());
+    diags.extend(parse_diags);
+
+    if let Some(ast) = ast_opt {
+        let (hir, sema_diags) = analyze(&ast);
+        diags.extend(sema_diags);
+        let error_count = diags
+            .iter()
+            .filter(|diag| diag.severity == Severity::Error)
+            .count();
+
+        if error_count == 0 {
+            let mir = lower_to_mir_with_opt(&hir, true);
+            let warnings = diags
+                .iter()
+                .filter(|diag| diag.severity == Severity::Warning)
+                .map(|diag| {
+                    json!({
+                        "code": diag.code,
+                        "title": diag.title,
+                        "labels": diag.labels.iter().map(|label| {
+                            let (line, column) = offset_to_line_col(source, label.span.start);
+                            json!({
+                                "message": label.message,
+                                "start": {"line": line, "column": column},
+                                "span": {"start": label.span.start, "end": label.span.end}
+                            })
+                        }).collect::<Vec<_>>()
+                    })
+                })
+                .collect::<Vec<_>>();
+
+            return (
+                json!({
+                    "valid": true,
+                    "file": filename,
+                    "errors": 0,
+                    "warnings": warnings,
+                    "unit_aliases": hir.unit_aliases.iter().map(|(name, dim, scale, _)| {
+                        json!({"name": name, "dimension": dim.to_string(), "scale": scale})
+                    }).collect::<Vec<_>>(),
+                    "constants": hir.consts.iter().map(|c| {
+                        json!({"name": c.name, "type": c.ty.to_string()})
+                    }).collect::<Vec<_>>(),
+                    "states": hir.states.iter().map(|s| {
+                        json!({"name": s.name, "field_count": s.fields.len()})
+                    }).collect::<Vec<_>>(),
+                    "functions": hir.functions.iter().map(|f| {
+                        json!({"name": f.name, "return_type": f.return_type.to_string()})
+                    }).collect::<Vec<_>>(),
+                    "systems": hir.systems.iter().map(|s| {
+                        json!({
+                            "name": s.name,
+                            "dt_parameter": s.dt_param,
+                            "state": s.state_name,
+                            "next_state": s.next_name
+                        })
+                    }).collect::<Vec<_>>(),
+                    "tests": hir.tests.iter().map(|t| {
+                        json!({"name": t.name})
+                    }).collect::<Vec<_>>(),
+                    "layouts": mir.layouts.iter().map(|layout| {
+                        json!({
+                            "state": layout.state_name,
+                            "bytes_per_entity": layout.total_bytes_per_entity,
+                            "padding_bytes": layout.total_padding_bytes_per_entity,
+                            "cache_lines_64b": layout.cache_lines_64b(),
+                            "cache_line_utilization_percent": layout.cache_line_utilization_pct()
+                        })
+                    }).collect::<Vec<_>>()
+                }),
+                true,
+            );
+        }
+    }
+
+    let error_count = diags
+        .iter()
+        .filter(|diag| diag.severity == Severity::Error)
+        .count();
+    let diagnostics = diags
+        .iter()
+        .map(|diag| {
+            json!({
+                "code": diag.code,
+                "severity": if diag.severity == Severity::Error { "error" } else { "warning" },
+                "title": diag.title,
+                "labels": diag.labels.iter().map(|label| {
+                    let (line, column) = offset_to_line_col(source, label.span.start);
+                    json!({
+                        "message": label.message,
+                        "start": {"line": line, "column": column},
+                        "span": {"start": label.span.start, "end": label.span.end}
+                    })
+                }).collect::<Vec<_>>()
+            })
+        })
+        .collect::<Vec<_>>();
+
+    (
+        json!({
+            "valid": false,
+            "file": filename,
+            "errors": error_count,
+            "warnings": [],
+            "diagnostics": diagnostics
+        }),
+        false,
+    )
+}
+
 fn read_input(file: &PathBuf) -> Result<(String, String), ExitCode> {
     let filename = file.display().to_string();
     match fs::read_to_string(file) {
@@ -339,10 +457,27 @@ fn run_jit_bench(
 fn main() -> ExitCode {
     let cli = Cli::parse();
     match cli.command {
-        Commands::Check { file } => {
+        Commands::Check { file, json } => {
             let Ok((filename, source)) = read_input(&file) else {
                 return ExitCode::FAILURE;
             };
+            if json {
+                let (report, valid) = check_source_json(&filename, &source);
+                match serde_json::to_string_pretty(&report) {
+                    Ok(output) => {
+                        println!("{output}");
+                        return if valid {
+                            ExitCode::SUCCESS
+                        } else {
+                            ExitCode::FAILURE
+                        };
+                    }
+                    Err(err) => {
+                        eprintln!("aeroc: failed to serialize JSON report: {err}");
+                        return ExitCode::FAILURE;
+                    }
+                }
+            }
             match check_source(&filename, &source) {
                 Ok(report) => {
                     print!("{report}");
@@ -753,6 +888,24 @@ mod tests {
         };
         assert!(out.contains("soa Body => 104 bytes/entity"));
         assert!(out.contains("system Integrate(dt: s)"));
+
+        let (json, valid) = check_source_json("examples/reference_body.aero", rb);
+        assert!(valid);
+        assert_eq!(json["valid"], true);
+        assert_eq!(json["errors"], 0);
+        assert_eq!(json["states"][0]["name"], "Body");
+        assert_eq!(json["layouts"][0]["bytes_per_entity"], 104);
+
+        let bad = include_str!("../../../examples/invalid_physics.aero");
+        let (bad_json, valid) = check_source_json("examples/invalid_physics.aero", bad);
+        assert!(!valid);
+        assert_eq!(bad_json["valid"], false);
+        assert!(bad_json["errors"].as_u64().is_some_and(|count| count > 0));
+        assert!(
+            bad_json["diagnostics"]
+                .as_array()
+                .is_some_and(|items| items.iter().any(|item| item["code"] == "E0202"))
+        );
     }
 
     #[test]

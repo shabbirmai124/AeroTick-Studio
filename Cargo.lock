@@ -16,6 +16,7 @@ dependencies = [
  "aerotick-span",
  "aerotick-vm",
  "clap",
+ "serde_json",
 ]
 
 [[package]]
