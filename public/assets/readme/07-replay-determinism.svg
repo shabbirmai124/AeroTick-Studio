@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+  <defs>
+    <radialGradient id="vpGrad" cx="50%" cy="15%" r="75%">
+      <stop offset="0%" stop-color="#1D1C18"/>
+      <stop offset="100%" stop-color="#11100E"/>
+    </radialGradient>
+    <linearGradient id="plumeGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFF4D6" stop-opacity="0.95"/>
+      <stop offset="35%" stop-color="#DA702C" stop-opacity="0.88"/>
+      <stop offset="78%" stop-color="#5FB3A8" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#5FB3A8" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="washGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#5FB3A8" stop-opacity="0.30"/>
+      <stop offset="100%" stop-color="#5FB3A8" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="900" fill="#100F0D"/>
+  
+    
+  <rect x="0" y="0" width="1600" height="60" fill="#131210"/>
+  <line x1="0" y1="60" x2="1600" y2="60" stroke="#2A2926"/>
+  <text x="26" y="37" fill="#E6E4D9" font-family="'IBM Plex Sans', 'Inter', 'DejaVu Sans', sans-serif" font-size="17" font-weight="600">AeroTick Studio</text>
+  <text x="166" y="37" fill="#575652" font-family="'JetBrains Mono', 'DejaVu Sans Mono', ui-monospace, monospace" font-size="12">v2.0</text>
+  <text x="580" y="38" fill="#878580" font-family="'IBM Plex Sans', 'Inter', 'DejaVu Sans', sans-serif" font-size="14" font-weight="500">Check Units</text><text x="715.5" y="38" fill="#878580" font-family="'IBM Plex Sans', 'Inter', 'DejaVu Sans', sans-serif" font-size="14" font-weight="500">Test Suite</text><text x="842.5" y="38" fill="#878580" font-family="'IBM Plex Sans', 'Inter', 'DejaVu Sans', sans-serif" font-size="14" font-weight="500">Benchmark</text><text x="961" y="38" fill="#E6E4D9" font-family="'IBM Plex Sans', 'Inter', 'DejaVu Sans', sans-serif" font-size="14" font-weight="500">Replay</text><rect x="961" y="58" width="55" height="2.5" fill="#5FB3A8"/>
+  <rect x="1420" y="13" width="154" height="34" rx="6" fill="#2D6E6A" stroke="#3A8A84"/>
+  <polygon points="1439,24 1439,36 1449,30" fill="#ECF5F4"/>
+  <text x="1458" y="35" fill="#ECF5F4" font-family="'IBM Plex Sans', 'Inter', 'DejaVu Sans', sans-serif" font-size="13.5" font-weight="500">Run Simulation</text>
+  
+    
+  <rect x="0" y="60" width="236" height="840" fill="#141311"/>
+  <line x1="236" y1="60" x2="236" y2="900" stroke="#2A2926"/>
+  <text x="20" y="84" fill="#878580" font-family="'IBM Plex Sans', 'Inter', 'DejaVu Sans', sans-serif" font-size="11.5" font-weight="600">Examples</text>
+  <rect x="12" y="94" width="212" height="48" rx="4" fill="#1E2423" stroke="#2E4542"/><rect x="12" y="94" width="2.5" height="48" fill="#3AA99F"/><text x="24" y="112" fill="#E6E4D9" font-family="'JetBrains Mono', 'DejaVu Sans Mono', ui-monospace, monospace" font-size="12.5" font-weight="500">rocket_6dof.aero</text><text x="24" y="129" fill="#878580" font-family="'IBM Plex Sans', 'Inter', 'DejaVu Sans', sans-serif" font-size="11">6-DoF ascent and drag</text><text x="24" y="166" fill="#B7B5AC" font-family="'JetBrains Mono', 'DejaVu Sans Mono', ui-monospace, monospace" font-size="12.5" font-weight="500">quadcopter_pid.aero</text><text x="24" y="183" fill="#878580" font-family="'IBM Plex Sans', 'Inter', 'DejaVu Sans', sans-serif" font-size="11">Hover PID controller</text><text x="24" y="220" fill="#B7B5AC" font-family="'JetBrains Mono', 'DejaVu Sans Mono', ui-monospace, monospace" font-size="12.5" font-weight="500">reference_body.aero</text><text x="24" y="237" fill="#878580" font-family="'IBM Plex Sans', 'Inter', 'DejaVu Sans', sans-serif" font-size="11">SoA layout baseline</text><text x="24" y="274" fill="#B7B5AC" font-family="'JetBrains Mono', 'DejaVu Sans Mono', ui-monospace, monospace" font-size="12.5" font-weight="500">invalid_physics.aero</text><text x="24" y="291" fill="#878580" font-family="'IBM Plex Sans', 'Inter', 'DejaVu Sans', sans-serif" font-size="11">Dimensional error checks</text>
+  <line x1="0" y1="340" x2="236" y2="340" stroke="#2A2926"/>
+  <text x="20" y="368" fill="#878580" font-family="'IBM Plex Sans', 'Inter', 'DejaVu Sans', sans-serif" font-size="11.5" font-weight="600">Simulation</text>
+  <text x="20" y="394" fill="#B7B5AC" font-family="'IBM Plex Sans', 'Inter', 'DejaVu Sans', sans-serif" font-size="11.5">Arithmetic</text>
+  <rect x="20" y="403" width="196" height="32" rx="4" fill="#100F0D" stroke="#2A2926"/>
+  <rect x="23" y="406" width="95" height="26" rx="3" fill="#1B1A17"/>
+  <text x="70" y="423" text-anchor="middle" fill="#E6E4D9" font-family="'JetBrains Mono', 'DejaVu Sans Mono', ui-monospace, monospace" font-size="11.5">Float64</text>
+  <text x="166" y="423" text-anchor="middle" fill="#878580" font-family="'JetBrains Mono', 'DejaVu Sans Mono', ui-monospace, monospace" font-size="11">Fixed64</text>
+  <text x="20" y="460" fill="#B7B5AC" font-family="'IBM Plex Sans', 'Inter', 'DejaVu Sans', sans-serif" font-size="11.5">Ticks</text>
+  <text x="122" y="460" fill="#B7B5AC" font-family="'IBM Plex Sans', 'Inter', 'DejaVu Sans', sans-serif" font-size="11.5">Entities</text>
+  <rect x="20" y="468" width="92" height="32" rx="4" fill="#100F0D" stroke="#2A2926"/>
+  <text x="30" y="489" fill="#E6E4D9" font-family="'JetBrains Mono', 'DejaVu Sans Mono', ui-monospace, monospace" font-size="12.5">1000</text>
+  <rect x="122" y="468" width="94" height="32" rx="4" fill="#100F0D" stroke="#2A2926"/>
+  <text x="132" y="489" fill="#E6E4D9" font-family="'JetBrains Mono', 'DejaVu Sans Mono', ui-monospace, monospace" font-size="12.5">64</text>
+  <text x="20" y="524" fill="#B7B5AC" font-family="'IBM Plex Sans', 'Inter', 'DejaVu Sans', sans-serif" font-size="11.5">Time step (s)</text>
+  <rect x="20" y="532" width="196" height="32" rx="4" fill="#100F0D" stroke="#2A2926"/>
+  <text x="30" y="553" fill="#E6E4D9" font-family="'JetBrains Mono', 'DejaVu Sans Mono', ui-monospace, monospace" font-size="12.5">0.01</text>
+  <line x1="0" y1="582" x2="236" y2="582" stroke="#2A2926"/>
+  <text x="20" y="608" fill="#878580" font-family="'IBM Plex Sans', 'Inter', 'DejaVu Sans', sans-serif" font-size="11.5" font-weight="600">Outputs &amp; Tools</text>
+  <text x="24" y="636" fill="#B7B5AC" font-family="'IBM Plex Sans', 'Inter', 'DejaVu Sans', sans-serif" font-size="13">Inspect MIR</text><text x="214" y="636" text-anchor="end" fill="#575652" font-family="'JetBrains Mono', 'DejaVu Sans Mono', ui-monospace, monospace" font-size="11">.mir</text><text x="24" y="670" fill="#B7B5AC" font-family="'IBM Plex Sans', 'Inter', 'DejaVu Sans', sans-serif" font-size="13">Emit LLVM IR</text><text x="214" y="670" text-anchor="end" fill="#575652" font-family="'JetBrains Mono', 'DejaVu Sans Mono', ui-monospace, monospace" font-size="11">.ll</text><text x="24" y="704" fill="#B7B5AC" font-family="'IBM Plex Sans', 'Inter', 'DejaVu Sans', sans-serif" font-size="13">Rust Module</text><text x="214" y="704" text-anchor="end" fill="#575652" font-family="'JetBrains Mono', 'DejaVu Sans Mono', ui-monospace, monospace" font-size="11">.rs</text><text x="24" y="738" fill="#B7B5AC" font-family="'IBM Plex Sans', 'Inter', 'DejaVu Sans', sans-serif" font-size="13">Emit C11 Header</text><text x="214" y="738" text-anchor="end" fill="#575652" font-family="'JetBrains Mono', 'DejaVu Sans Mono', ui-monospace, monospace" font-size="11">.h</text><text x="24" y="772" fill="#B7B5AC" font-family="'IBM Plex Sans', 'Inter', 'DejaVu Sans', sans-serif" font-size="13">Format Source</text><text x="214" y="772" text-anchor="end" fill="#575652" font-family="'JetBrains Mono', 'DejaVu Sans Mono', ui-monospace, monospace" font-size="11">.aero</text>
+  
+    <text x="266" y="106" fill="#E6E4D9" font-family="'IBM Plex Sans', 'Inter', 'DejaVu Sans', sans-serif" font-size="17" font-weight="600">Deterministic Replay &amp; Binary Rollback Verification</text>
+    <text x="266" y="130" fill="#878580" font-family="'IBM Plex Sans', 'Inter', 'DejaVu Sans', sans-serif" font-size="13">Snapshots encode canonical little-endian SoA state bytes protected by SHA-256 hashes (.aeroreplay format).</text>
+    <rect x="266" y="160" width="1304" height="220" rx="7" fill="#171614" stroke="#3A3834"/>
+    <text x="294" y="196" fill="#B7B5AC" font-family="'IBM Plex Sans', 'Inter', 'DejaVu Sans', sans-serif" font-size="13" font-weight="600">Checkpoint Timeline — 64 entities × 1000 ticks (10 snapshots)</text>
+    <line x1="310" y1="275" x2="1510" y2="275" stroke="#3A3834" stroke-width="3"/>
+    <path d="M910,270 Q1210,195 1510,270" fill="none" stroke="#DAB03A" stroke-width="2.2" stroke-dasharray="6 4"/>
+    <text x="1210" y="218" text-anchor="middle" fill="#DAB03A" font-family="'JetBrains Mono', 'DejaVu Sans Mono', ui-monospace, monospace" font-size="11.5">Restore tick 500 → re-simulate 500 ticks → compare SHA-256</text>
+    <line x1="310" y1="265" x2="310" y2="285" stroke="#5FB3A8" stroke-width="2.5"/><circle cx="310" cy="275" r="5" fill="#5FB3A8"/><text x="310" y="310" text-anchor="middle" fill="#878580" font-family="'JetBrains Mono', 'DejaVu Sans Mono', ui-monospace, monospace" font-size="11">t=0</text><line x1="430" y1="265" x2="430" y2="285" stroke="#5FB3A8" stroke-width="2.5"/><circle cx="430" cy="275" r="5" fill="#5FB3A8"/><text x="430" y="310" text-anchor="middle" fill="#878580" font-family="'JetBrains Mono', 'DejaVu Sans Mono', ui-monospace, monospace" font-size="11">t=100</text><line x1="550" y1="265" x2="550" y2="285" stroke="#5FB3A8" stroke-width="2.5"/><circle cx="550" cy="275" r="5" fill="#5FB3A8"/><text x="550" y="310" text-anchor="middle" fill="#878580" font-family="'JetBrains Mono', 'DejaVu Sans Mono', ui-monospace, monospace" font-size="11">t=200</text><line x1="670" y1="265" x2="670" y2="285" stroke="#5FB3A8" stroke-width="2.5"/><circle cx="670" cy="275" r="5" fill="#5FB3A8"/><text x="670" y="310" text-anchor="middle" fill="#878580" font-family="'JetBrains Mono', 'DejaVu Sans Mono', ui-monospace, monospace" font-size="11">t=300</text><line x1="790" y1="265" x2="790" y2="285" stroke="#5FB3A8" stroke-width="2.5"/><circle cx="790" cy="275" r="5" fill="#5FB3A8"/><text x="790" y="310" text-anchor="middle" fill="#878580" font-family="'JetBrains Mono', 'DejaVu Sans Mono', ui-monospace, monospace" font-size="11">t=400</text><line x1="910" y1="265" x2="910" y2="285" stroke="#DAB03A" stroke-width="2.5"/><circle cx="910" cy="275" r="8" fill="#DAB03A"/><text x="910" y="310" text-anchor="middle" fill="#DAB03A" font-family="'JetBrains Mono', 'DejaVu Sans Mono', ui-monospace, monospace" font-size="11">t=500</text><line x1="1030" y1="265" x2="1030" y2="285" stroke="#5FB3A8" stroke-width="2.5"/><circle cx="1030" cy="275" r="5" fill="#5FB3A8"/><text x="1030" y="310" text-anchor="middle" fill="#878580" font-family="'JetBrains Mono', 'DejaVu Sans Mono', ui-monospace, monospace" font-size="11">t=600</text><line x1="1150" y1="265" x2="1150" y2="285" stroke="#5FB3A8" stroke-width="2.5"/><circle cx="1150" cy="275" r="5" fill="#5FB3A8"/><text x="1150" y="310" text-anchor="middle" fill="#878580" font-family="'JetBrains Mono', 'DejaVu Sans Mono', ui-monospace, monospace" font-size="11">t=700</text><line x1="1270" y1="265" x2="1270" y2="285" stroke="#5FB3A8" stroke-width="2.5"/><circle cx="1270" cy="275" r="5" fill="#5FB3A8"/><text x="1270" y="310" text-anchor="middle" fill="#878580" font-family="'JetBrains Mono', 'DejaVu Sans Mono', ui-monospace, monospace" font-size="11">t=800</text><line x1="1390" y1="265" x2="1390" y2="285" stroke="#5FB3A8" stroke-width="2.5"/><circle cx="1390" cy="275" r="5" fill="#5FB3A8"/><text x="1390" y="310" text-anchor="middle" fill="#878580" font-family="'JetBrains Mono', 'DejaVu Sans Mono', ui-monospace, monospace" font-size="11">t=900</text>
+    <circle cx="1510" cy="275" r="7" fill="#879A39"/>
+    <text x="1510" y="310" text-anchor="middle" fill="#879A39" font-family="'JetBrains Mono', 'DejaVu Sans Mono', ui-monospace, monospace" font-size="11">t=1000</text>
+
+    <rect x="266" y="408" width="1304" height="440" rx="7" fill="#12110F" stroke="#3A3834"/>
+    <rect x="266" y="408" width="1304" height="58" rx="7" fill="#141311"/>
+    <line x1="266" y1="466" x2="1570" y2="466" stroke="#2A2926"/>
+    <text x="294" y="443" fill="#E6E4D9" font-family="'IBM Plex Sans', 'Inter', 'DejaVu Sans', sans-serif" font-size="14" font-weight="600">Deterministic Replay — rocket_6dof.aero</text>
+    <text x="1542" y="443" text-anchor="end" fill="#879A39" font-family="'JetBrains Mono', 'DejaVu Sans Mono', ui-monospace, monospace" font-size="12.5" font-weight="600">Bit-exact match · 868 ms</text>
+    <text x="294" y="514" fill="#878580" font-family="'IBM Plex Sans', 'Inter', 'DejaVu Sans', sans-serif" font-size="12">Checkpoints Captured</text>
+    <text x="294" y="544" fill="#E6E4D9" font-family="'JetBrains Mono', 'DejaVu Sans Mono', ui-monospace, monospace" font-size="24" font-weight="600">10</text>
+    <text x="694" y="514" fill="#878580" font-family="'IBM Plex Sans', 'Inter', 'DejaVu Sans', sans-serif" font-size="12">Rollback Span</text>
+    <text x="694" y="544" fill="#E6E4D9" font-family="'JetBrains Mono', 'DejaVu Sans Mono', ui-monospace, monospace" font-size="24" font-weight="600">500 → 1000</text>
+    <text x="1144" y="514" fill="#878580" font-family="'IBM Plex Sans', 'Inter', 'DejaVu Sans', sans-serif" font-size="12">Binary Snapshot Size</text>
+    <text x="1144" y="544" fill="#E6E4D9" font-family="'JetBrains Mono', 'DejaVu Sans Mono', ui-monospace, monospace" font-size="24" font-weight="600">18,038 B</text>
+    <line x1="266" y1="576" x2="1570" y2="576" stroke="#2A2926"/>
+    <text x="294" y="616" fill="#878580" font-family="'IBM Plex Sans', 'Inter', 'DejaVu Sans', sans-serif" font-size="11.5" font-weight="600">FINAL CHECKPOINT SHA-256</text>
+    <text x="294" y="646" fill="#83CFC6" font-family="'JetBrains Mono', 'DejaVu Sans Mono', ui-monospace, monospace" font-size="14.5">ac1d7d6845253f7ab5afb04f5607458a7c842f75ad4d46f4fc1f2786951c12cb</text>
+    <line x1="266" y1="674" x2="1570" y2="674" stroke="#2A2926"/>
+    <text x="294" y="714" fill="#878580" font-family="'IBM Plex Sans', 'Inter', 'DejaVu Sans', sans-serif" font-size="11.5" font-weight="600">ROLLED-BACK REPLAY SHA-256</text>
+    <text x="294" y="744" fill="#83CFC6" font-family="'JetBrains Mono', 'DejaVu Sans Mono', ui-monospace, monospace" font-size="14.5">ac1d7d6845253f7ab5afb04f5607458a7c842f75ad4d46f4fc1f2786951c12cb</text>
+    <line x1="266" y1="772" x2="1570" y2="772" stroke="#2A2926"/>
+    <text x="294" y="814" fill="#879A39" font-family="'JetBrains Mono', 'DejaVu Sans Mono', ui-monospace, monospace" font-size="14" font-weight="600">[PASS]</text>
+    <text x="364" y="814" fill="#E6E4D9" font-family="'JetBrains Mono', 'DejaVu Sans Mono', ui-monospace, monospace" font-size="14">Determinism invariant verified — exact binary match across rollback</text>
+  
+</svg>

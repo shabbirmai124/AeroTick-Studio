@@ -1,0 +1,65 @@
+// Sounding Rocket Ascent -> MECO -> Coast -> Apogee -> Ballistic Descent
+// Uses Symplectic Euler, dry-mass cutoff, and rational altitude density decay
+// rho(h) ≈ 1.225 / (1 + max(h, 0) / 8500 m)  [explicitly approximated ISA profile]
+
+unit Thrust = N;
+unit Inertia = kg*m^2;
+
+const G0: m/s^2 = 1.0 g0;
+const DRY_MASS: kg = 420.0 kg;
+const SCALE_H: m = 8500.0 m;
+
+fn atm_drag(pos_y: m, vel: Vec3<m/s>, drag_k: kg/m) -> Vec3<N> {
+    let alt_clamped: m = max(pos_y, 0.0 m);
+    let rho_factor: 1 = 1.0 / (1.0 + alt_clamped / SCALE_H);
+    let speed: m/s = norm(vel);
+    return (-drag_k * rho_factor) * (vel * speed);
+}
+
+state AscentStage {
+    pos: Vec3<m>;
+    vel: Vec3<m/s>;
+    thrust: Vec3<Thrust>;
+    omega: Vec3<rad/s>;
+    quat: Quat;
+    inertia: Mat3<Inertia>;
+    mass: kg;
+    fuel_rate: kg/s;
+    drag_k: kg/m;
+}
+
+system GravityTurnAscent(dt: s) {
+    step(prev: AscentStage) -> next: AscentStage {
+        let active_thrust: Vec3<N> = if prev.mass > DRY_MASS { prev.thrust } else { Vec3(0.0 N, 0.0 N, 0.0 N) };
+        let thrust_world: Vec3<N> = quat_rotate(prev.quat, active_thrust);
+        let drag: Vec3<N> = atm_drag(prev.pos.y, prev.vel, prev.drag_k);
+        let gravity: Vec3<N> = Vec3(0.0 N, -prev.mass * G0, 0.0 N);
+        let accel: Vec3<m/s^2> = (thrust_world + drag + gravity) / prev.mass;
+
+        let lever: Vec3<m> = Vec3(0.0 m, -1.2 m, 0.0 m);
+        let torque_rad: Vec3<N*m*rad> = cross(lever, active_thrust) * 0.008 * 1.0 rad;
+        let alpha: Vec3<rad/s^2> = mat3_inv(prev.inertia) * torque_rad;
+        let next_omega: Vec3<rad/s> = if prev.mass > DRY_MASS { prev.omega + alpha * dt } else { prev.omega * 0.995 };
+
+        // Symplectic Euler: advance velocity first, then position
+        let next_vel: Vec3<m/s> = prev.vel + accel * dt;
+        let raw_y: m = prev.pos.y + next_vel.y * dt;
+
+        next.omega = next_omega;
+        next.quat = quat_integrate(prev.quat, next_omega, dt);
+        next.vel = if raw_y <= 0.0 m { Vec3(0.0 m/s, 0.0 m/s, 0.0 m/s) } else { next_vel };
+        next.pos = Vec3(prev.pos.x + next_vel.x * dt, max(raw_y, 0.0 m), 0.0 m);
+        next.mass = if prev.mass > DRY_MASS { max(prev.mass - prev.fuel_rate * dt, DRY_MASS) } else { DRY_MASS };
+        next.thrust = prev.thrust;
+        next.inertia = prev.inertia;
+        next.fuel_rate = prev.fuel_rate;
+        next.drag_k = prev.drag_k;
+    }
+}
+
+test "ascent_drag_scales_with_altitude" {
+    let sea: Vec3<N> = atm_drag(0.0 m, Vec3(0.0 m/s, 100.0 m/s, 0.0 m/s), 0.3 kg/m);
+    let high: Vec3<N> = atm_drag(8500.0 m, Vec3(0.0 m/s, 100.0 m/s, 0.0 m/s), 0.3 kg/m);
+    assert_approx(sea.y, -3000.0 N, 1e-6 N);
+    assert_approx(high.y, -1500.0 N, 1e-6 N);
+}

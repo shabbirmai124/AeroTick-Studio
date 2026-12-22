@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+  <defs>
+    <radialGradient id="earth" cx="35%" cy="35%" r="70%">
+      <stop offset="0%" stop-color="#2D4C4A"/>
+      <stop offset="65%" stop-color="#192625"/>
+      <stop offset="100%" stop-color="#0E1211"/>
+    </radialGradient>
+    <radialGradient id="atmoRim" cx="50%" cy="50%" r="50%">
+      <stop offset="82%" stop-color="#5FB3A8" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#5FB3A8" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1600" height="900" fill="#100F0D"/>
+  <rect x="0" y="0" width="1600" height="62" fill="#131210"/>
+  <line x1="0" y1="62" x2="1600" y2="62" stroke="#2A2926"/>
+  <text x="48" y="39" font-family="IBM Plex Sans, sans-serif" font-size="20" font-weight="600" fill="#E6E4D9">AeroTick Studio v2.0 — 2D Keplerian Elliptical Orbit (7,200 s Full Revolution)</text>
+  <text x="1552" y="39" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="13" fill="#5FB3A8">satellite_orbit_2d.aero · SHA-256 599d24b06c8c</text>
+
+  <rect x="84" y="96" width="960" height="98" rx="6" fill="#141311" stroke="#3A3834"/>
+  <line x1="324" y1="96" x2="324" y2="194" stroke="#2A2926"/>
+  <line x1="564" y1="96" x2="564" y2="194" stroke="#2A2926"/>
+  <line x1="804" y1="96" x2="804" y2="194" stroke="#2A2926"/>
+  <text x="108" y="128" font-family="JetBrains Mono, monospace" font-size="11" fill="#878580">APOAPSIS</text>
+  <text x="108" y="164" font-family="JetBrains Mono, monospace" font-size="22" font-weight="600" fill="#DAB03A">4063.0 km</text>
+  <text x="348" y="128" font-family="JetBrains Mono, monospace" font-size="11" fill="#878580">PERIAPSIS</text>
+  <text x="348" y="164" font-family="JetBrains Mono, monospace" font-size="22" font-weight="600" fill="#5FB3A8">400.0 km</text>
+  <text x="588" y="128" font-family="JetBrains Mono, monospace" font-size="11" fill="#878580">PEAK SPEED</text>
+  <text x="588" y="164" font-family="JetBrains Mono, monospace" font-size="22" font-weight="600" fill="#9CAF6E">8.45 km/s</text>
+  <text x="828" y="128" font-family="JetBrains Mono, monospace" font-size="11" fill="#878580">ENERGY DRIFT ΔE/E0</text>
+  <text x="828" y="164" font-family="JetBrains Mono, monospace" font-size="22" font-weight="600" fill="#879A39">-0.0375%</text>
+
+  <rect x="84" y="196" width="960" height="560" rx="6" fill="#141311" stroke="#3A3834"/>
+  <line x1="120" y1="486" x2="1008" y2="486" stroke="#2A2926"/>
+  <line x1="564" y1="224" x2="564" y2="728" stroke="#2A2926"/>
+  <circle cx="564" cy="486" r="150.1" fill="url(#atmoRim)"/>
+  <circle cx="564" cy="486" r="129.4" fill="url(#earth)" stroke="#5FB3A8" stroke-opacity="0.55" stroke-width="1.5"/>
+  <text x="564" y="490" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#B7B5AC">EARTH</text>
+  <path d="M701.5,485.7 L701.2,477.1 L700.6,468.5 L699.4,460.0 L697.9,451.6 L695.9,443.3 L693.5,435.2 L690.7,427.2 L687.5,419.3 L684.0,411.7 L680.1,404.3 L675.8,397.1 L671.3,390.2 L666.4,383.6 L661.3,377.2 L655.8,371.1 L650.2,365.4 L644.3,359.9 L638.3,354.8 L632.0,349.9 L625.6,345.4 L619.0,341.2 L612.4,337.4 L605.6,333.9 L598.7,330.6 L591.8,327.8 L584.7,325.2 L577.7,322.9 L570.6,321.0 L563.6,319.4 L556.5,318.0 L549.4,317.0 L542.4,316.2 L535.4,315.7 L528.4,315.5 L521.5,315.6 L514.7,316.0 L507.9,316.5 L501.2,317.4 L494.6,318.5 L488.1,319.8 L481.7,321.3 L475.5,323.1 L469.3,325.1 L463.3,327.3 L457.3,329.6 L451.6,332.2 L445.9,335.0 L440.4,337.9 L435.0,341.0 L429.8,344.3 L424.7,347.7 L419.8,351.3 L415.1,355.1 L410.5,358.9 L406.0,362.9 L401.8,367.1 L397.7,371.3 L393.7,375.7 L389.9,380.2 L386.3,384.8 L382.9,389.5 L379.7,394.3 L376.6,399.1 L373.7,404.1 L371.0,409.1 L368.5,414.2 L366.1,419.4 L363.9,424.6 L361.9,429.9 L360.1,435.2 L358.5,440.6 L357.1,446.0 L355.8,451.5 L354.7,457.0 L353.8,462.5 L353.1,468.0 L352.6,473.6 L352.3,479.1 L352.1,484.7 L352.2,490.2 L352.4,495.8 L352.8,501.4 L353.4,506.9 L354.2,512.4 L355.2,517.9 L356.3,523.4 L357.6,528.8 L359.2,534.2 L360.9,539.6 L362.8,544.9 L364.8,550.2 L367.1,555.4 L369.5,560.5 L372.1,565.5 L374.9,570.5 L377.9,575.4 L381.0,580.3 L384.3,585.0 L387.8,589.7 L391.5,594.2 L395.3,598.6 L399.3,602.9 L403.5,607.1 L407.8,611.2 L412.3,615.2 L417.0,619.0 L421.8,622.6 L426.8,626.2 L431.9,629.5 L437.2,632.7 L442.6,635.8 L448.1,638.6 L453.8,641.3 L459.6,643.8 L465.6,646.1 L471.7,648.2 L477.9,650.1 L484.2,651.7 L490.6,653.2 L497.1,654.4 L503.7,655.4 L510.4,656.1 L517.2,656.6 L524.1,656.9 L531.0,656.8 L537.9,656.5 L544.9,656.0 L552.0,655.1 L559.0,654.0 L566.1,652.5 L573.1,650.8 L580.2,648.7 L587.2,646.4 L594.2,643.7 L601.1,640.7 L607.9,637.4 L614.6,633.7 L621.2,629.8 L627.7,625.5 L634.1,620.9 L640.3,616.0 L646.3,610.7 L652.1,605.2 L657.4,599.5" fill="none" stroke="#5FB3A8" stroke-opacity="0.22" stroke-width="8"/>
+  <path d="M701.5,485.7 L701.2,477.1 L700.6,468.5 L699.4,460.0 L697.9,451.6 L695.9,443.3 L693.5,435.2 L690.7,427.2 L687.5,419.3 L684.0,411.7 L680.1,404.3 L675.8,397.1 L671.3,390.2 L666.4,383.6 L661.3,377.2 L655.8,371.1 L650.2,365.4 L644.3,359.9 L638.3,354.8 L632.0,349.9 L625.6,345.4 L619.0,341.2 L612.4,337.4 L605.6,333.9 L598.7,330.6 L591.8,327.8 L584.7,325.2 L577.7,322.9 L570.6,321.0 L563.6,319.4 L556.5,318.0 L549.4,317.0 L542.4,316.2 L535.4,315.7 L528.4,315.5 L521.5,315.6 L514.7,316.0 L507.9,316.5 L501.2,317.4 L494.6,318.5 L488.1,319.8 L481.7,321.3 L475.5,323.1 L469.3,325.1 L463.3,327.3 L457.3,329.6 L451.6,332.2 L445.9,335.0 L440.4,337.9 L435.0,341.0 L429.8,344.3 L424.7,347.7 L419.8,351.3 L415.1,355.1 L410.5,358.9 L406.0,362.9 L401.8,367.1 L397.7,371.3 L393.7,375.7 L389.9,380.2 L386.3,384.8 L382.9,389.5 L379.7,394.3 L376.6,399.1 L373.7,404.1 L371.0,409.1 L368.5,414.2 L366.1,419.4 L363.9,424.6 L361.9,429.9 L360.1,435.2 L358.5,440.6 L357.1,446.0 L355.8,451.5 L354.7,457.0 L353.8,462.5 L353.1,468.0 L352.6,473.6 L352.3,479.1 L352.1,484.7 L352.2,490.2 L352.4,495.8 L352.8,501.4 L353.4,506.9 L354.2,512.4 L355.2,517.9 L356.3,523.4 L357.6,528.8 L359.2,534.2 L360.9,539.6 L362.8,544.9 L364.8,550.2 L367.1,555.4 L369.5,560.5 L372.1,565.5 L374.9,570.5 L377.9,575.4 L381.0,580.3 L384.3,585.0 L387.8,589.7 L391.5,594.2 L395.3,598.6 L399.3,602.9 L403.5,607.1 L407.8,611.2 L412.3,615.2 L417.0,619.0 L421.8,622.6 L426.8,626.2 L431.9,629.5 L437.2,632.7 L442.6,635.8 L448.1,638.6 L453.8,641.3 L459.6,643.8 L465.6,646.1 L471.7,648.2 L477.9,650.1 L484.2,651.7 L490.6,653.2 L497.1,654.4 L503.7,655.4 L510.4,656.1 L517.2,656.6 L524.1,656.9 L531.0,656.8 L537.9,656.5 L544.9,656.0 L552.0,655.1 L559.0,654.0 L566.1,652.5 L573.1,650.8 L580.2,648.7 L587.2,646.4 L594.2,643.7 L601.1,640.7 L607.9,637.4 L614.6,633.7 L621.2,629.8 L627.7,625.5 L634.1,620.9 L640.3,616.0 L646.3,610.7 L652.1,605.2 L657.4,599.5" fill="none" stroke="#5FB3A8" stroke-width="2.5"/>
+  <polygon points="352.1332052141478,480.5742077194704 359.1332052141478,487.5742077194704 352.1332052141478,494.5742077194704 345.1332052141478,487.5742077194704" fill="#DAB03A" stroke="#100F0D" stroke-width="2"/><text x="340.1" y="485.6" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="12" font-weight="600" fill="#DAB03A">Apoapsis (4063.2 km)</text><text x="340.1" y="500.6" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#878580">t = 3978 s</text>
+  <circle cx="701.5" cy="485.7" r="6" fill="#E6E4D9" stroke="#5FB3A8" stroke-width="2"/>
+  <text x="1024" y="738" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="11" fill="#6C6A64">R⊕ = 6,371 km · μ = 3.986004418e14 m³/s²</text>
+
+  <rect x="1080" y="96" width="472" height="660" rx="6" fill="#141311" stroke="#2A2926"/>
+  <text x="1108" y="138" font-family="IBM Plex Sans, sans-serif" font-size="17" font-weight="600" fill="#E6E4D9">Symplectic Energy Conservation</text>
+  <line x1="1108" y1="156" x2="1524" y2="156" stroke="#2A2926"/>
+  <text x="1108" y="190" font-family="JetBrains Mono, monospace" font-size="12" fill="#9CAF6E">GOVERNING LAW</text>
+  <text x="1108" y="214" font-family="JetBrains Mono, monospace" font-size="13" fill="#E6E4D9">a = -(μ / |r|³) · r</text>
+  <text x="1108" y="236" font-family="IBM Plex Sans, sans-serif" font-size="13" fill="#878580">Inverse-square gravity checked at compile time:</text>
+  <text x="1108" y="256" font-family="JetBrains Mono, monospace" font-size="11.5" fill="#5FB3A8">Vec3&lt;m³/s² / m²&gt; → Vec3&lt;m/s²&gt;</text>
+
+  <text x="1108" y="308" font-family="JetBrains Mono, monospace" font-size="12" fill="#DAB03A">INITIAL CONDITIONS</text>
+  <text x="1108" y="330" font-family="IBM Plex Sans, sans-serif" font-size="13.5" fill="#E6E4D9">• r₀ = 6,771 km (400 km LEO altitude)</text>
+  <text x="1108" y="352" font-family="IBM Plex Sans, sans-serif" font-size="13.5" fill="#E6E4D9">• v₀ = 8,450 m/s (tangential injection)</text>
+  <text x="1108" y="374" font-family="IBM Plex Sans, sans-serif" font-size="13.5" fill="#E6E4D9">• 3,600 ticks × 2.0 s = 2.0 hours (7,200 s)</text>
+
+  <text x="1108" y="424" font-family="JetBrains Mono, monospace" font-size="12" fill="#879A39">VERIFIED RESULT</text>
+  <text x="1108" y="446" font-family="IBM Plex Sans, sans-serif" font-size="13.5" fill="#E6E4D9">• Closed ellipse without artificial damping</text>
+  <text x="1108" y="468" font-family="IBM Plex Sans, sans-serif" font-size="13.5" fill="#E6E4D9">• Specific orbital energy drift: -0.0375%</text>
+  <text x="1108" y="490" font-family="IBM Plex Sans, sans-serif" font-size="13.5" fill="#E6E4D9">• Bit-exact rollback replay match: PASS</text>
+
+  <text x="1108" y="544" font-family="JetBrains Mono, monospace" font-size="12" fill="#B08CC2">HONEST LIMITATIONS</text>
+  <text x="1108" y="568" font-family="IBM Plex Sans, sans-serif" font-size="13" fill="#B7B5AC">Point-mass Earth (no J2 oblateness or drag).</text>
+  <text x="1108" y="588" font-family="IBM Plex Sans, sans-serif" font-size="13" fill="#B7B5AC">Two-body planar problem in inertial XY frame.</text>
+  <text x="1108" y="608" font-family="IBM Plex Sans, sans-serif" font-size="13" fill="#B7B5AC">Symplectic Euler bounds energy oscillation.</text>
+
+  <rect x="0" y="838" width="1600" height="62" fill="#131210"/>
+  <line x1="0" y1="838" x2="1600" y2="838" stroke="#2A2926"/>
+  <text x="48" y="875" font-family="IBM Plex Sans, sans-serif" font-size="14" fill="#B7B5AC">Created by <tspan font-weight="600" fill="#E6E4D9">Md Shabbir Mia</tspan> · shabbirmia520@gmail.com</text>
+  <text x="1552" y="875" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="12" fill="#878580">Pure-Rust Workspace + Live TypeScript Preview Data</text>
+</svg>

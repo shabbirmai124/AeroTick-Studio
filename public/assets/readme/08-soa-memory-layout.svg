@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+  <defs>
+    <radialGradient id="vpGrad" cx="50%" cy="15%" r="75%">
+      <stop offset="0%" stop-color="#1D1C18"/>
+      <stop offset="100%" stop-color="#11100E"/>
+    </radialGradient>
+    <linearGradient id="plumeGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFF4D6" stop-opacity="0.95"/>
+      <stop offset="35%" stop-color="#DA702C" stop-opacity="0.88"/>
+      <stop offset="78%" stop-color="#5FB3A8" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#5FB3A8" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="washGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#5FB3A8" stop-opacity="0.30"/>
+      <stop offset="100%" stop-color="#5FB3A8" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="900" fill="#100F0D"/>
+  
+    <rect x="0" y="0" width="1600" height="72" fill="#131210"/>
+    <line x1="0" y1="72" x2="1600" y2="72" stroke="#2A2926"/>
+    <text x="48" y="45" fill="#E6E4D9" font-family="'IBM Plex Sans', 'Inter', 'DejaVu Sans', sans-serif" font-size="22" font-weight="600">Memory Layout Optimization: Padded SIMD4 AoS vs True Columnar SoA</text>
+    <text x="1552" y="44" text-anchor="end" fill="#5FB3A8" font-family="'JetBrains Mono', 'DejaVu Sans Mono', ui-monospace, monospace" font-size="13">Rocket6DoF · 64 Entities</text>
+
+    <!-- Before -->
+    <rect x="48" y="114" width="1504" height="270" rx="8" fill="#171614" stroke="#3A3834"/>
+    <text x="80" y="154" fill="#DA702C" font-family="'IBM Plex Sans', 'Inter', 'DejaVu Sans', sans-serif" font-size="15" font-weight="600">Before: 32-Byte Aligned AoS Slot — 280 B/entity (5 × 64B Cache Lines = 320 B stride)</text>
+    <text x="1520" y="154" text-anchor="end" fill="#DA702C" font-family="'JetBrains Mono', 'DejaVu Sans Mono', ui-monospace, monospace" font-size="14" font-weight="600">70.0% Cache-Line Util · 20,480 B total</text>
+    <rect x="80" y="182" width="240" height="58" rx="4" fill="#2A261E" stroke="#DAB03A"/><text x="200" y="216" text-anchor="middle" fill="#E6E4D9" font-family="'JetBrains Mono', 'DejaVu Sans Mono', ui-monospace, monospace" font-size="12">pos Vec3 (24B)</text>
+    <rect x="320" y="182" width="64" height="58" rx="2" fill="#36221F" stroke="#D14D41"/><text x="352" y="216" text-anchor="middle" fill="#E48C84" font-family="'JetBrains Mono', 'DejaVu Sans Mono', ui-monospace, monospace" font-size="10.5">8B pad</text>
+    <rect x="388" y="182" width="240" height="58" rx="4" fill="#2A261E" stroke="#DAB03A"/><text x="508" y="216" text-anchor="middle" fill="#E6E4D9" font-family="'JetBrains Mono', 'DejaVu Sans Mono', ui-monospace, monospace" font-size="12">vel Vec3 (24B)</text>
+    <rect x="628" y="182" width="64" height="58" rx="2" fill="#36221F" stroke="#D14D41"/><text x="660" y="216" text-anchor="middle" fill="#E48C84" font-family="'JetBrains Mono', 'DejaVu Sans Mono', ui-monospace, monospace" font-size="10.5">8B pad</text>
+    <rect x="696" y="182" width="240" height="58" rx="4" fill="#2A261E" stroke="#DAB03A"/><text x="816" y="216" text-anchor="middle" fill="#E6E4D9" font-family="'JetBrains Mono', 'DejaVu Sans Mono', ui-monospace, monospace" font-size="12">thrust/omega/quat…</text>
+    <rect x="936" y="182" width="220" height="58" rx="2" fill="#36221F" stroke="#D14D41"/><text x="1046" y="216" text-anchor="middle" fill="#E48C84" font-family="'JetBrains Mono', 'DejaVu Sans Mono', ui-monospace, monospace" font-size="11.5">40 B internal pad</text>
+    <rect x="1160" y="182" width="360" height="58" rx="2" fill="#2B231D" stroke="#DA702C" stroke-dasharray="5 4"/><text x="1340" y="216" text-anchor="middle" fill="#DA702C" font-family="'JetBrains Mono', 'DejaVu Sans Mono', ui-monospace, monospace" font-size="12">40 B trailing line slack (wasted)</text>
+    <text x="80" y="286" fill="#878580" font-family="'IBM Plex Sans', 'Inter', 'DejaVu Sans', sans-serif" font-size="13">• Active physics payload: 224 B/entity (14,336 B across 64 entities)</text>
+    <text x="80" y="314" fill="#878580" font-family="'IBM Plex Sans', 'Inter', 'DejaVu Sans', sans-serif" font-size="13">• Wasted memory per entity: 56 B internal alignment padding + 40 B trailing cache-line slack = 96 B (30.0% overhead)</text>
+    <text x="80" y="342" fill="#878580" font-family="'IBM Plex Sans', 'Inter', 'DejaVu Sans', sans-serif" font-size="13">• Total footprint at Entities = 64: 64 × 320 B = 20,480 B (20 KiB)</text>
+
+    <!-- After -->
+    <rect x="48" y="422" width="1504" height="316" rx="8" fill="#171614" stroke="#3A8A84"/>
+    <text x="80" y="462" fill="#879A39" font-family="'IBM Plex Sans', 'Inter', 'DejaVu Sans', sans-serif" font-size="15" font-weight="600">After: True Columnar SoA Slices — 224 B/entity (28 Contiguous Scalar Lanes, 64 × 8 B = 512 B = 8 × 64B Lines)</text>
+    <text x="1520" y="462" text-anchor="end" fill="#879A39" font-family="'JetBrains Mono', 'DejaVu Sans Mono', ui-monospace, monospace" font-size="14" font-weight="600">100.0% Cache-Line Util · 14,336 B total</text>
+    
+      <rect x="80" y="488" width="1440" height="28" rx="4" fill="#1E2423" stroke="#3A8A84"/>
+      <text x="98" y="507" fill="#E6E4D9" font-family="'JetBrains Mono', 'DejaVu Sans Mono', ui-monospace, monospace" font-size="12">pos_x[64] — 512 B (8 × 64B)</text>
+      <text x="1504" y="507" text-anchor="end" fill="#879A39" font-family="'JetBrains Mono', 'DejaVu Sans Mono', ui-monospace, monospace" font-size="11.5">0 B pad · SIMD aligned</text>
+    
+      <rect x="80" y="526" width="1440" height="28" rx="4" fill="#1E2423" stroke="#3A8A84"/>
+      <text x="98" y="545" fill="#E6E4D9" font-family="'JetBrains Mono', 'DejaVu Sans Mono', ui-monospace, monospace" font-size="12">pos_y[64] — 512 B (8 × 64B)</text>
+      <text x="1504" y="545" text-anchor="end" fill="#879A39" font-family="'JetBrains Mono', 'DejaVu Sans Mono', ui-monospace, monospace" font-size="11.5">0 B pad · SIMD aligned</text>
+    
+      <rect x="80" y="564" width="1440" height="28" rx="4" fill="#1E2423" stroke="#3A8A84"/>
+      <text x="98" y="583" fill="#E6E4D9" font-family="'JetBrains Mono', 'DejaVu Sans Mono', ui-monospace, monospace" font-size="12">pos_z[64] — 512 B (8 × 64B)</text>
+      <text x="1504" y="583" text-anchor="end" fill="#879A39" font-family="'JetBrains Mono', 'DejaVu Sans Mono', ui-monospace, monospace" font-size="11.5">0 B pad · SIMD aligned</text>
+    
+      <rect x="80" y="602" width="1440" height="28" rx="4" fill="#1E2423" stroke="#3A8A84"/>
+      <text x="98" y="621" fill="#E6E4D9" font-family="'JetBrains Mono', 'DejaVu Sans Mono', ui-monospace, monospace" font-size="12">vel_x[64] — 512 B (8 × 64B)</text>
+      <text x="1504" y="621" text-anchor="end" fill="#879A39" font-family="'JetBrains Mono', 'DejaVu Sans Mono', ui-monospace, monospace" font-size="11.5">0 B pad · SIMD aligned</text>
+    
+      <rect x="80" y="640" width="1440" height="28" rx="4" fill="#1E2423" stroke="#3A8A84"/>
+      <text x="98" y="659" fill="#E6E4D9" font-family="'JetBrains Mono', 'DejaVu Sans Mono', ui-monospace, monospace" font-size="12">quat_w[64] — 512 B (8 × 64B)</text>
+      <text x="1504" y="659" text-anchor="end" fill="#879A39" font-family="'JetBrains Mono', 'DejaVu Sans Mono', ui-monospace, monospace" font-size="11.5">0 B pad · SIMD aligned</text>
+    
+    <text x="80" y="708" fill="#B7B5AC" font-family="'IBM Plex Sans', 'Inter', 'DejaVu Sans', sans-serif" font-size="13.5" font-weight="500">Savings at 64 entities: <tspan fill="#879A39" font-family="'JetBrains Mono', 'DejaVu Sans Mono', ui-monospace, monospace">-3,584 B internal padding</tspan> · <tspan fill="#879A39" font-family="'JetBrains Mono', 'DejaVu Sans Mono', ui-monospace, monospace">-6,144 B total footprint (-30.0%)</tspan> · Exact multiple of 64-byte cache lines</text>
+
+    <!-- Bottom summary cards -->
+    <rect x="48" y="766" width="480" height="96" rx="6" fill="#141311" stroke="#2A2926"/>
+    <text x="76" y="802" fill="#878580" font-family="'IBM Plex Sans', 'Inter', 'DejaVu Sans', sans-serif" font-size="12">Rocket6DoF (9 fields)</text>
+    <text x="76" y="838" fill="#879A39" font-family="'JetBrains Mono', 'DejaVu Sans Mono', ui-monospace, monospace" font-size="22" font-weight="600">-6,144 B saved (100%)</text>
+    <rect x="560" y="766" width="480" height="96" rx="6" fill="#141311" stroke="#2A2926"/>
+    <text x="588" y="802" fill="#878580" font-family="'IBM Plex Sans', 'Inter', 'DejaVu Sans', sans-serif" font-size="12">Reference Body (4 fields)</text>
+    <text x="588" y="838" fill="#879A39" font-family="'JetBrains Mono', 'DejaVu Sans Mono', ui-monospace, monospace" font-size="22" font-weight="600">-3,072 B saved (100%)</text>
+    <rect x="1072" y="766" width="480" height="96" rx="6" fill="#141311" stroke="#2A2926"/>
+    <text x="1100" y="802" fill="#878580" font-family="'IBM Plex Sans', 'Inter', 'DejaVu Sans', sans-serif" font-size="12">Quadcopter PID (7 scalar fields)</text>
+    <text x="1100" y="838" fill="#83CFC6" font-family="'JetBrains Mono', 'DejaVu Sans Mono', ui-monospace, monospace" font-size="22" font-weight="600">0 B pad (56 B/entity)</text>
+  
+</svg>

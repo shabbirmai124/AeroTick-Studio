@@ -22,11 +22,37 @@ export interface CompiledUnit {
   warnings: Diagnostic[];
 }
 
+export interface TestSummary {
+  passed: number;
+  failed: number;
+  durationMs: number;
+  cases: Array<{ name: string; passed: boolean; message?: string }>;
+  unitsChecked: number;
+  statesChecked: number;
+  systemsChecked: number;
+  soaSummary: string[];
+}
+
+export interface ReplaySummary {
+  ticks: number;
+  entities: number;
+  checkpoints: number;
+  rollbackTick: number;
+  sizeBytes: number;
+  finalHash: string;
+  rollbackHash: string;
+  match: boolean;
+  durationMs: number;
+}
+
 export interface CommandResult {
   success: boolean;
   output: string;
   formatted?: string;
+  durationMs?: number;
   diagnostics?: StructuredDiagnostic[];
+  testSummary?: TestSummary;
+  replaySummary?: ReplaySummary;
   telemetry?: {
     ticks: number;
     entities: number;
@@ -34,20 +60,42 @@ export interface CommandResult {
     mode: string;
     sha256: string;
     elapsedMs: number;
-    modelKind?: "rocket" | "quadcopter" | "body";
+    modelKind?: "rocket" | "quadcopter" | "body" | "orbit";
+    integratorLabel?: string;
+    earthRadius?: number;
+    mu?: number;
     targetAlt?: number;
+    dryMass?: number;
     maxQuatDrift?: number;
+    maxDynamicPressurePa?: number;
+    apogeeM?: number;
+    apogeeT?: number;
+    mecoT?: number;
+    energyDriftPct?: number;
+    events?: Array<{
+      kind: string;
+      label: string;
+      t: number;
+      posX: number;
+      posY: number;
+      detail: string;
+    }>;
     altitudeHistory?: Array<{
       t: number;
       posX?: number;
       posY: number;
       velX?: number;
       velY: number;
+      accelX?: number;
+      accelY?: number;
       speed: number;
       pitchRad?: number;
       mass?: number;
       rotorSpeed?: number;
       quatDrift?: number;
+      dynamicPressurePa?: number;
+      specificEnergy?: number;
+      phase?: string;
     }>;
   };
 }
@@ -148,9 +196,19 @@ export function checkSource(filename: string, source: string): CommandResult {
 }
 
 export function testSource(filename: string, source: string): CommandResult {
+  const t0 = performance.now();
   const compiled = compileSource(filename, source, true);
-  if (!compiled.ok) return { success: false, output: compiled.error, diagnostics: compiled.diagnostics };
-  const reports = runMirTests(compiled.unit.mir);
+  if (!compiled.ok) {
+    return {
+      success: false,
+      output: compiled.error,
+      diagnostics: compiled.diagnostics,
+      durationMs: Math.round(performance.now() - t0),
+    };
+  }
+  const { hir, mir } = compiled.unit;
+  const reports = runMirTests(mir);
+  const durationMs = Math.max(1, Math.round(performance.now() - t0));
   let failed = 0;
   const lines: string[] = [];
   for (const r of reports) {
@@ -160,8 +218,29 @@ export function testSource(filename: string, source: string): CommandResult {
       lines.push(`  [FAIL] ${r.name}: ${r.message ?? "failed"}`);
     }
   }
-  lines.push(`test result: ${reports.length - failed} passed, ${failed} failed`);
-  return { success: failed === 0, output: lines.join("\n") + "\n" };
+  const soaSummary = mir.layouts.map(
+    (l) => `${l.stateName}: ${l.totalBytesPerEntity} B/ent (${cacheLineUtilPct(l).toFixed(1)}% line util)`,
+  );
+  lines.push(`test result: ${reports.length - failed} passed, ${failed} failed (${durationMs} ms)`);
+  lines.push(
+    `verified: ${hir.unitAliases.length} unit alias(es), ${hir.states.length} state(s), ${hir.systems.length} system(s)`,
+  );
+  for (const s of soaSummary) lines.push(`  soa ${s}`);
+  return {
+    success: failed === 0,
+    output: lines.join("\n") + "\n",
+    durationMs,
+    testSummary: {
+      passed: reports.length - failed,
+      failed,
+      durationMs,
+      cases: reports.map((r) => ({ name: r.name, passed: r.passed, message: r.message })),
+      unitsChecked: hir.unitAliases.length,
+      statesChecked: hir.states.length,
+      systemsChecked: hir.systems.length,
+      soaSummary,
+    },
+  };
 }
 
 export function emitIrCommand(filename: string, source: string, llvm: boolean): CommandResult {
@@ -192,27 +271,46 @@ export function runCommand(
 ): CommandResult {
   const compiled = compileSource(filename, source, true);
   if (!compiled.ok) return { success: false, output: compiled.error, diagnostics: compiled.diagnostics };
-  const ticks = Math.max(1, Math.min(50_000, Math.trunc(opts.ticks || 1000)));
+  const ticks = Math.max(1, Math.min(100_000, Math.trunc(opts.ticks || 1000)));
   const entities = Math.max(1, Math.min(2_000, Math.trunc(opts.entities || 1)));
   const dt = Number.isFinite(opts.dt) && opts.dt > 0 ? opts.dt : 0.01;
   const mode: NumericMode = opts.fixed64 ? "Fixed64" : "Float64";
 
   try {
     const vm = new DeterministicVm(compiled.unit.mir, entities, dt, mode);
-    const sampleEvery = Math.max(1, Math.floor(ticks / 80));
+    const sampleEvery = Math.max(1, Math.floor(ticks / 140));
     const fields = compiled.unit.mir.layouts[0]?.fields ?? [];
+    const stateName = compiled.unit.mir.layouts[0]?.stateName ?? "";
+    const isOrbital = stateName.toLowerCase().includes("orbit");
+    const isAscent = stateName.toLowerCase().includes("ascent");
     const hasPos = fields.some((f) => f.name === "pos");
     const hasAlt = fields.some((f) => f.name === "altitude");
     const hasQuat = fields.some((f) => f.name === "quat");
     const hasMass = fields.some((f) => f.name === "mass");
     const hasRotor = fields.some((f) => f.name === "rotor_speed");
     const hasTargetAlt = fields.some((f) => f.name === "target_alt");
-    const modelKind: "rocket" | "quadcopter" | "body" = hasQuat
-      ? "rocket"
-      : hasAlt
-        ? "quadcopter"
-        : "body";
+    const modelKind: "rocket" | "quadcopter" | "body" | "orbit" = isOrbital
+      ? "orbit"
+      : hasQuat
+        ? "rocket"
+        : hasAlt
+          ? "quadcopter"
+          : "body";
     const targetAlt = hasTargetAlt ? vm.readEntity0Scalar("target_alt") : undefined;
+    const earthRadius = 6_371_000;
+    const muVal = isOrbital ? vm.readEntity0Scalar("mu") ?? 3.986_004_418e14 : undefined;
+    const dryMassVal = hasQuat ? 420.0 : undefined;
+    const G0_CONST = 9.80665;
+    const integratorLabel =
+      modelKind === "orbit"
+        ? "Symplectic Euler · Inverse-square gravity (μ = 3.986e14 m³/s²)"
+        : isAscent
+          ? "Symplectic Euler · Rational ISA drag · Dry-mass cutoff (420 kg)"
+          : modelKind === "rocket"
+            ? "Explicit Euler · Flat-Earth g₀ = 9.80665 m/s² · Quadratic drag"
+            : modelKind === "quadcopter"
+              ? "Explicit Euler · Vertical PID loop · Setpoint 10.0 m"
+              : "Explicit Euler · Flat-Earth g₀ = 9.80665 m/s² · Constant thrust";
 
     const history: Array<{
       t: number;
@@ -220,13 +318,55 @@ export function runCommand(
       posY: number;
       velX?: number;
       velY: number;
+      accelX?: number;
+      accelY?: number;
       speed: number;
       pitchRad?: number;
       mass?: number;
       rotorSpeed?: number;
       quatDrift?: number;
+      dynamicPressurePa?: number;
+      specificEnergy?: number;
+      phase?: string;
     }> = [];
+    const events: Array<{
+      kind: string;
+      label: string;
+      t: number;
+      posX: number;
+      posY: number;
+      detail: string;
+    }> = [];
+
     let maxQuatDrift = 0;
+    let maxDynamicPressurePa = 0;
+    let prevVx = 0;
+    let prevVy = 0;
+    let prevMass: number | undefined;
+    let prevR = 0;
+    let prevDR = 0;
+    let mecoRecorded = false;
+    let impactRecorded = false;
+    let mecoT: number | undefined;
+    let apogeeM = -Infinity;
+    let apogeeT = 0;
+    let apogeeX = 0;
+    let minAlt = Infinity;
+    let minAltT = 0;
+    let initialEnergy: number | undefined;
+    let finalEnergy: number | undefined;
+
+    const pInit = vm.readEntity0Vec3("pos");
+    const vInit = vm.readEntity0Vec3("vel");
+    if (pInit && vInit) {
+      prevVx = vInit[0];
+      prevVy = vInit[1];
+      prevR = Math.sqrt(pInit[0] ** 2 + pInit[1] ** 2 + pInit[2] ** 2);
+      const v0sq = vInit[0] ** 2 + vInit[1] ** 2 + vInit[2] ** 2;
+      initialEnergy = isOrbital && muVal ? 0.5 * v0sq - muVal / Math.max(1, prevR) : 0.5 * v0sq + G0_CONST * pInit[1];
+    }
+    if (hasMass) prevMass = vm.readEntity0Scalar("mass");
+
     const start = performance.now();
 
     for (let t = 0; t < ticks; t++) {
@@ -239,46 +379,133 @@ export function runCommand(
           const norm = Math.sqrt(q[0] ** 2 + q[1] ** 2 + q[2] ** 2 + q[3] ** 2);
           qDrift = Math.abs(norm - 1.0);
           if (qDrift > maxQuatDrift) maxQuatDrift = qDrift;
-          // Planar pitch/roll angle around Z axis from quaternion (w, x, y, z)
           pitchRad = Math.atan2(2 * (q[0] * q[3] + q[1] * q[2]), 1 - 2 * (q[2] * q[2] + q[3] * q[3]));
         }
       }
+
+      const posNow = hasPos ? vm.readEntity0Vec3("pos") : undefined;
+      const velNow = hasPos ? vm.readEntity0Vec3("vel") : undefined;
+      const massNow = hasMass ? vm.readEntity0Scalar("mass") : undefined;
+
+      // Track real physical events on every tick
+      if (posNow && velNow) {
+        if (modelKind === "orbit" && muVal) {
+          const rNow = Math.sqrt(posNow[0] ** 2 + posNow[1] ** 2 + posNow[2] ** 2);
+          const altNow = rNow - earthRadius;
+          const dR = rNow - prevR;
+          if (altNow > apogeeM) { apogeeM = altNow; apogeeT = vm.simTime; apogeeX = posNow[0]; }
+          if (altNow < minAlt) { minAlt = altNow; minAltT = vm.simTime; }
+          if (t > 2 && prevDR > 0 && dR <= 0 && !events.some((e) => e.kind === "APOAPSIS")) {
+            events.push({ kind: "APOAPSIS", label: "Apoapsis", t: vm.simTime, posX: posNow[0], posY: posNow[1], detail: `${(altNow / 1000).toFixed(1)} km` });
+          }
+          if (t > 2 && prevDR < 0 && dR >= 0 && !events.some((e) => e.kind === "PERIAPSIS")) {
+            events.push({ kind: "PERIAPSIS", label: "Periapsis", t: vm.simTime, posX: posNow[0], posY: posNow[1], detail: `${(altNow / 1000).toFixed(1)} km` });
+          }
+          prevDR = dR;
+          prevR = rNow;
+        } else {
+          if (posNow[1] > apogeeM) {
+            apogeeM = posNow[1];
+            apogeeT = vm.simTime;
+            apogeeX = posNow[0];
+          }
+          if (hasQuat && dryMassVal !== undefined && !mecoRecorded && prevMass !== undefined && massNow !== undefined) {
+            if (prevMass > dryMassVal + 0.05 && massNow <= dryMassVal + 0.05) {
+              mecoRecorded = true;
+              mecoT = vm.simTime;
+              events.push({ kind: "MECO", label: "MECO", t: vm.simTime, posX: posNow[0], posY: posNow[1], detail: `${posNow[1].toFixed(0)} m` });
+            }
+          }
+          if (isAscent && !impactRecorded && vm.simTime > 2.0 && posNow[1] <= 0.01) {
+            impactRecorded = true;
+            events.push({ kind: "IMPACT", label: "Touchdown", t: vm.simTime, posX: posNow[0], posY: 0, detail: `${(posNow[0] / 1000).toFixed(2)} km` });
+          }
+        }
+      }
+
       if ((t % sampleEvery === 0 || t === ticks - 1) && (hasPos || hasAlt)) {
-        const pos = vm.readEntity0Vec3("pos");
-        const vel = vm.readEntity0Vec3("vel");
         const alt = vm.readEntity0Scalar("altitude");
         const vz = vm.readEntity0Scalar("vz");
-        const mass = hasMass ? vm.readEntity0Scalar("mass") : undefined;
         const rotorSpeed = hasRotor ? vm.readEntity0Scalar("rotor_speed") : undefined;
-        if (pos) {
-          const speed = vel ? Math.sqrt(vel[0] ** 2 + vel[1] ** 2 + vel[2] ** 2) : 0;
+        if (posNow) {
+          const vx = velNow ? velNow[0] : 0;
+          const vy = velNow ? velNow[1] : 0;
+          const vz3 = velNow ? velNow[2] : 0;
+          const ax = (vx - prevVx) / dt;
+          const ay = (vy - prevVy) / dt;
+          const speed = Math.sqrt(vx * vx + vy * vy + vz3 * vz3);
+          const altForRho = modelKind === "orbit" ? Math.max(0, Math.sqrt(posNow[0] ** 2 + posNow[1] ** 2) - earthRadius) : Math.max(0, posNow[1]);
+          const rhoIsa = 1.225 * Math.exp(-altForRho / 8500);
+          const qPa = 0.5 * rhoIsa * speed * speed;
+          if (qPa > maxDynamicPressurePa) maxDynamicPressurePa = qPa;
+          const vSq = vx * vx + vy * vy + vz3 * vz3;
+          const specE =
+            isOrbital && muVal
+              ? 0.5 * vSq - muVal / Math.max(1, Math.sqrt(posNow[0] ** 2 + posNow[1] ** 2 + posNow[2] ** 2))
+              : 0.5 * vSq + G0_CONST * posNow[1];
+          finalEnergy = specE;
+          let phase = "FLIGHT";
+          if (modelKind === "orbit") phase = prevDR >= 0 ? "CLIMB TO APO" : "FALL TO PERI";
+          else if (hasQuat) {
+            if (isAscent && posNow[1] <= 0.01 && vm.simTime > 2) phase = "TOUCHDOWN";
+            else if (massNow !== undefined && dryMassVal !== undefined && massNow > dryMassVal + 0.05) phase = "POWERED BURN";
+            else if (vy >= 0) phase = "COAST ASCENT";
+            else phase = "DESCENT";
+          } else {
+            phase = vy >= 0 ? "POWERED CLIMB" : "DESCENT";
+          }
           history.push({
             t: vm.simTime,
-            posX: pos[0],
-            posY: pos[1],
-            velX: vel ? vel[0] : 0,
-            velY: vel ? vel[1] : 0,
+            posX: posNow[0],
+            posY: posNow[1],
+            velX: vx,
+            velY: vy,
+            accelX: ax,
+            accelY: ay,
             speed,
             pitchRad,
-            mass,
+            mass: massNow,
             quatDrift: qDrift,
+            dynamicPressurePa: qPa,
+            specificEnergy: specE,
+            phase,
           });
         } else if (alt !== undefined) {
+          const v = vz ?? 0;
+          const phase = targetAlt !== undefined && Math.abs(targetAlt - alt) < 0.25 && Math.abs(v) < 0.2 ? "HOLDING" : v >= 0 ? "CLIMB" : "SETTLING";
           history.push({
             t: vm.simTime,
             posY: alt,
-            velY: vz ?? 0,
-            speed: Math.abs(vz ?? 0),
+            velY: v,
+            speed: Math.abs(v),
             rotorSpeed,
             quatDrift: qDrift,
+            phase,
           });
         }
       }
+      if (velNow) {
+        prevVx = velNow[0];
+        prevVy = velNow[1];
+      }
+      if (massNow !== undefined) prevMass = massNow;
     }
+
+    if (modelKind !== "orbit" && modelKind !== "quadcopter" && apogeeM > 0 && apogeeT > 0 && apogeeT < vm.simTime - dt * 2) {
+      events.push({ kind: "APOGEE", label: "Apogee", t: apogeeT, posX: apogeeX, posY: apogeeM, detail: `${apogeeM.toFixed(0)} m` });
+    }
+    events.sort((a, b) => a.t - b.t);
+
+    const energyDriftPct =
+      initialEnergy !== undefined && finalEnergy !== undefined && Math.abs(initialEnergy) > 1e-6
+        ? ((finalEnergy - initialEnergy) / Math.abs(initialEnergy)) * 100
+        : undefined;
+
     const elapsedMs = Math.max(0.001, performance.now() - start);
     const sha = vm.stateSha256Hex();
     const lines = [
       `engine:   AeroTick Deterministic VM (${mode}${opts.jit ? "; native Cranelift JIT requires local Rust toolchain" : ""})`,
+      `model:    ${integratorLabel}`,
       `ticks:    ${vm.tick}`,
       `entities: ${entities}`,
       `sim_t:    ${vm.simTime.toFixed(6)} s`,
@@ -286,13 +513,20 @@ export function runCommand(
       `sha256:   ${sha}`,
     ];
     const pos = vm.readEntity0Vec3("pos");
-    if (pos) lines.push(`pos[0]:   (${pos[0].toFixed(6)}, ${pos[1].toFixed(6)}, ${pos[2].toFixed(6)}) m`);
+    if (pos) lines.push(`pos[0]:   (${pos[0].toFixed(3)}, ${pos[1].toFixed(3)}, ${pos[2].toFixed(3)}) m`);
     const vel = vm.readEntity0Vec3("vel");
-    if (vel) lines.push(`vel[0]:   (${vel[0].toFixed(6)}, ${vel[1].toFixed(6)}, ${vel[2].toFixed(6)}) m/s`);
+    if (vel) lines.push(`vel[0]:   (${vel[0].toFixed(3)}, ${vel[1].toFixed(3)}, ${vel[2].toFixed(3)}) m/s`);
     const q = vm.readEntity0Quat("quat");
     if (q) {
       lines.push(`quat[0]:  (${q[0].toFixed(6)}, ${q[1].toFixed(6)}, ${q[2].toFixed(6)}, ${q[3].toFixed(6)})`);
       lines.push(`q_drift:  ${maxQuatDrift.toExponential(3)} (max |‖q‖ - 1|)`);
+    }
+    if (modelKind === "orbit" && apogeeM > -Infinity && minAlt < Infinity) {
+      lines.push(`apoapsis: ${(apogeeM / 1000).toFixed(2)} km | periapsis: ${(minAlt / 1000).toFixed(2)} km`);
+    }
+    if (mecoT !== undefined) lines.push(`MECO:     t = ${mecoT.toFixed(2)} s (mass reached ${dryMassVal} kg dry)`);
+    if (energyDriftPct !== undefined && modelKind === "orbit") {
+      lines.push(`ΔE/E0:    ${energyDriftPct >= 0 ? "+" : ""}${energyDriftPct.toFixed(4)}% (specific orbital energy)`);
     }
     const alt = vm.readEntity0Scalar("altitude");
     if (alt !== undefined && !pos) lines.push(`alt[0]:   ${alt.toFixed(6)} m`);
@@ -302,6 +536,7 @@ export function runCommand(
     return {
       success: true,
       output: lines.join("\n") + "\n",
+      durationMs: Math.round(elapsedMs),
       telemetry: {
         ticks: vm.tick,
         entities,
@@ -310,8 +545,18 @@ export function runCommand(
         sha256: sha,
         elapsedMs,
         modelKind,
+        integratorLabel,
+        earthRadius: isOrbital ? earthRadius : undefined,
+        mu: muVal,
         targetAlt,
+        dryMass: dryMassVal,
         maxQuatDrift: hasQuat ? maxQuatDrift : undefined,
+        maxDynamicPressurePa: hasPos ? maxDynamicPressurePa : undefined,
+        apogeeM: apogeeM > -Infinity ? apogeeM : undefined,
+        apogeeT: apogeeM > -Infinity ? apogeeT : undefined,
+        mecoT,
+        energyDriftPct,
+        events,
         altitudeHistory: history.length > 1 ? history : undefined,
       },
     };
@@ -379,6 +624,7 @@ export function replayCommand(
   const dt = Number.isFinite(opts.dt) && opts.dt > 0 ? opts.dt : 0.01;
   const every = Math.max(1, Math.floor(ticks / 10));
 
+  const t0 = performance.now();
   try {
     const vm = new DeterministicVm(compiled.unit.mir, entities, dt, "Float64");
     const checkpoints = [];
@@ -396,6 +642,7 @@ export function replayCommand(
     for (let t = 0; t < remaining; t++) vm.stepTick();
     const rollbackHash = vm.stateSha256Hex();
     const match = rollbackHash === finalCp.sha256Hex;
+    const durationMs = Math.max(1, Math.round(performance.now() - t0));
 
     const lines = [
       `Captured ${checkpoints.length} checkpoints over ${ticks} ticks (${entities} entities)`,
@@ -403,7 +650,22 @@ export function replayCommand(
       `  checkpoint size:  ${finalBlob.length} bytes (.aeroreplay binary format)`,
       `  rollback tick ${decoded.tick} -> ${ticks} SHA-256: ${rollbackHash} (match=${match})`,
     ];
-    return { success: match, output: lines.join("\n") + "\n" };
+    return {
+      success: match,
+      output: lines.join("\n") + "\n",
+      durationMs,
+      replaySummary: {
+        ticks,
+        entities,
+        checkpoints: checkpoints.length,
+        rollbackTick: decoded.tick,
+        sizeBytes: finalBlob.length,
+        finalHash: finalCp.sha256Hex,
+        rollbackHash,
+        match,
+        durationMs,
+      },
+    };
   } catch (err) {
     return { success: false, output: `aeroc: ${(err as Error).message}\n` };
   }

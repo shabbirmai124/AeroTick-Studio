@@ -1,0 +1,34 @@
+// 2D Elliptical Keplerian Orbit — Inverse-Square Central Gravity
+// Integrator: Symplectic Euler (conserves orbital energy bounds over full revolutions)
+// Constants: Earth mu = 3.986004418e14 m^3/s^2, Earth radius = 6,371,000 m
+
+const EARTH_RADIUS: m = 6371000.0 m;
+
+state OrbitState {
+    pos: Vec3<m>;
+    vel: Vec3<m/s>;
+    mu: m^3/s^2;
+}
+
+system KeplerOrbit(dt: s) {
+    step(prev: OrbitState) -> next: OrbitState {
+        let r_mag: m = norm(prev.pos);
+        let r_dir: Vec3<1> = normalize(prev.pos);
+        let r2: m^2 = r_mag * r_mag;
+        let g_mag: m/s^2 = prev.mu / r2;
+        let accel: Vec3<m/s^2> = -g_mag * r_dir;
+
+        // Symplectic Euler: update velocity first, then position
+        let next_vel: Vec3<m/s> = prev.vel + accel * dt;
+        next.vel = next_vel;
+        next.pos = prev.pos + next_vel * dt;
+        next.mu = prev.mu;
+    }
+}
+
+test "kepler_gravity_at_leo" {
+    let r: m = EARTH_RADIUS + 400000.0 m;
+    let mu: m^3/s^2 = 3.986004418e14 m^3/s^2;
+    let g_leo: m/s^2 = mu / (r * r);
+    assert_approx(g_leo, 8.6946 m/s^2, 0.01 m/s^2);
+}

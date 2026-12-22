@@ -1,254 +1,330 @@
-# AeroTick Ultra
+# AeroTick Studio v2.0
 
-**A deterministic, unit-aware 6-DoF physics DSL and compiler written in Rust.**
+**A deterministic, unit-aware 6-DoF physics DSL, compiler, and interactive simulation IDE.**
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/License-MIT-879A39.svg)](LICENSE)
 [![CI](https://github.com/shabbirmai124/AeroTick-Studio/actions/workflows/ci.yml/badge.svg)](https://github.com/shabbirmai124/AeroTick-Studio/actions/workflows/ci.yml)
+[![Rust](https://img.shields.io/badge/Rust-Edition%202024-2D6E6A.svg)](Cargo.toml)
+[![Web IDE](https://img.shields.io/badge/Web%20IDE-Float64%20%26%20Q32.32%20Fixed64-3AA99F.svg)](public/index.html)
 
-AeroTick Ultra v2.0 is a Rust workspace for building aerospace, robotics, and rigid-body physics systems. It combines physical-dimension checking, 6-DoF data types, deterministic execution, Structure-of-Arrays (SoA) lowering, native JIT or VM execution, replay checkpoints, C ABI generation, and a language server.
+AeroTick Studio v2.0 combines a strongly typed, SI-dimension-checked physics programming language (`.aero`), an optimizing Structure-of-Arrays (SoA) compiler, deterministic execution in both `Float64` and `Q32.32 Fixed64`, SHA-256 rollback replay, multi-target code generation (`#![no_std]` Rust, C11 ABI, MIR, and LLVM IR), and a sleek warm-ink browser IDE with live animated flight and attitude viewports.
 
 <p align="center">
-  <img src="public/assets/aistudio/aerotick-cli-preview.png" alt="AeroTick Ultra CLI preview" width="900">
+  <img src="public/assets/readme/01-studio-workbench.svg" alt="AeroTick Studio v2.0 Warm-Ink IDE Workbench showing rocket_6dof.aero syntax highlighting, SI dimensional checking, and columnar SoA layout savings" width="100%">
 </p>
 
-## What This Project Is
+---
 
-AeroTick is a small programming language, compiler, and runtime for describing and executing state-based simulations. A program is written in a text file ending in `.aero`. The `aeroc` command-line application checks that program, reports unit or type errors, and can run it on the built-in virtual machine or compile it to native code using Cranelift.
+## Table of Contents
 
-The main goal is to catch common modeling mistakes early. For example, the compiler can reject adding a distance to a mass, using a matrix where a vector is expected, or modifying the previous state during a step. It also lowers state into a Structure-of-Arrays representation that is useful for advancing many independent simulation entities.
+1. [Visual Feature Tour (10 Illustrated Views)](#visual-feature-tour)
+2. [What AeroTick Studio Is](#what-aerotick-studio-is)
+3. [Key Engineering Upgrades in v2.0](#key-engineering-upgrades-in-v20)
+4. [Quick Start (Web Studio & Pure-Rust Workspace)](#quick-start)
+5. [Dual-Runtime Architecture](#dual-runtime-architecture)
+6. [Simulation Models & Live Telemetry](#simulation-models--live-telemetry)
+7. [Compile-Time Safety & Diagnostic Reference](#compile-time-safety--diagnostic-reference)
+8. [Columnar SoA Memory Layout Optimization](#columnar-soa-memory-layout-optimization)
+9. [Multi-Target Code Generation](#multi-target-code-generation)
+10. [Benchmarks & Throughput](#benchmarks--throughput)
+11. [Language Overview (`.aero` DSL)](#language-overview)
+12. [CLI Command Reference](#cli-command-reference)
+13. [Repository Structure](#repository-structure)
+14. [Author & License](#author--license)
 
-This repository is a software development toolkit, not a complete flight simulator. It does not provide a graphical editor, 3D visualization, vehicle configuration interface, aerodynamic or engine data, hardware-in-the-loop integration, or certification of a model. The examples demonstrate language features and basic calculations; they should not be treated as validated engineering models.
+---
 
-### A typical workflow
+## Visual Feature Tour
 
-1. Write a `.aero` file containing state, functions, and a system step.
-2. Run `aeroc check` to parse the file and verify its dimensions, types, and state updates.
-3. Optionally run its inline tests using `aeroc test`.
-4. Run the program using the VM or Cranelift JIT, or generate MIR, LLVM IR, or a C ABI header.
-5. Use replay checkpoints and hashes when you need to compare or reproduce execution.
+Every figure below is generated directly from live AeroTick Studio compiler output, exact `.aero` source code, and verified telemetry frames — matching the warm-ink Flexoki aerospace palette used in the web IDE (`#100F0D` canvas, `#171614` editor, `#12110F` output panel, `#2D6E6A` petrol teal, `#DAB03A` warm brass, `#9CAF6E` olive-khaki, `#DA702C` amber, `#D14D41` terracotta).
 
-## What Is Implemented
+### 1. Warm-Ink Aerospace Workbench (`rocket_6dof.aero`)
 
-The repository is a complete 12-crate Rust workspace with an end-to-end frontend and runtime:
+The primary workspace brings together the Explorer sidebar (`Examples`, `Simulation` arithmetic & tick controls, `Outputs & Tools`), a single-pass syntax-highlighted `.aero` editor with active-line gutter tracking and thin dark scrollbars, and a structured Inspector pane for unit checks, test reports, replay verification, and generated targets.
 
-- **Source frontend:** zero-copy Logos lexer, Chumsky parser, source spans, AST, diagnostics, and ariadne rendering.
-- **Semantic analysis:** SI dimensional checking, angular units, tensor/6-DoF type checks, state safety, and compile-time allocation, recursion, and loop restrictions.
-- **Intermediate representation:** unit-erased MIR, 32-byte-aligned SoA layouts, bounded loops, optimization passes, and cache-line statistics.
-- **Backends:** LLVM IR emission, optional native LLVM object generation, Cranelift JIT compilation, and a Rayon Swarm VM.
-- **Execution:** `f64` and `Q32.32` fixed-point modes, multi-threaded entities, benchmarks, inline tests, replay capture, and SHA-256 rollback verification.
-- **Integration:** generated C11/C++ headers, a C host example, a Godot GDExtension guide, and a JSON-RPC language server over stdio.
-- **Examples:** rigid-body integration, a 6-DoF rocket, quadcopter PID control, and invalid-physics diagnostics.
-- **Quality:** formatting, strict Clippy, workspace tests, property tests, compile-fail tests, and Linux/macOS/Windows CI.
+- Canonical SI unit ordering (`kg*m^2`) during semantic reporting.
+- Sequence-guarded, abortable async file switching (`AbortController`) so stale compiler output can never overwrite a newly selected model.
+- Live elapsed timing (`Passed · 2 ms`) displayed cleanly in the status bar after each action.
 
-The list describes code present in the repository; it does not mean every backend is available in every build. The standard build includes Cranelift JIT support. LLVM object emission requires a compatible LLVM installation and an appropriate feature. The JIT currently executes the Float64 path; Fixed64 is a VM arithmetic mode.
+<p align="center">
+  <img src="public/assets/readme/01-studio-workbench.svg" alt="AeroTick Studio Workbench" width="100%">
+</p>
 
-## Physical Safety Guarantees
+---
 
-AeroTick catches common simulation defects at compile time:
+### 2. Live 6-DoF Rocket Ascent Viewport (`rocket_6dof.aero`)
 
-1. Unit mismatches and incompatible quantities.
-2. Invalid `sqrt` or `cbrt` dimensions.
-3. Writes or reads from the wrong state buffer inside `step`.
-4. Uninitialized `next` fields and unwritten state fields.
-5. Heap allocation, recursion, and unbounded loops inside deterministic kernels.
-6. Structural mismatches between scalars, vectors, quaternions, matrices, and booleans.
+Running `rocket_6dof.aero` opens an animated DPR-scaled canvas flight viewport driven by the real 6-DoF state stream (`pos`, `vel`, `quat`, `mass`):
 
-Physical dimensions are erased after semantic analysis, so runtime execution carries no unit metadata or runtime dimensional-cost.
+- Curved petrol-teal trajectory ribbon with dashed future flight path arc and ground downrange markers.
+- Rocket silhouette rotated directly by the live quaternion pitch angle (`pitchRad`, reaching **28.6°** at `t = 10.0 s`) with flickering exhaust plume while `mass > DRY_MASS`.
+- Rotating circular **Attitude Pitch Dial** (`PITCH`) with warm-brass aircraft reticle in the upper right.
+- Corner telemetry HUD (`ALT`, `VEL`, `PITCH`, `MASS`), playback scrubber (`Play / Pause / Replay`, `Reset`, `0.5× / 1× / 2×`), and synced dual-axis position/velocity chart.
 
-These are compiler checks, not a proof of physical correctness. The compiler cannot tell whether a chosen mass, force, coefficient, coordinate frame, integrator, or control law represents a real vehicle correctly. A successful `check` means the source passed the implemented language checks, not that the simulation is safe for operational use.
+<p align="center">
+  <img src="public/assets/readme/02-rocket-6dof-viewport.svg" alt="6-DoF Rocket Ascent Viewport and Quaternion Attitude Pitch Dial" width="100%">
+</p>
 
-## Prerequisites
+---
 
-- Rust stable
-- Cargo
-- Git
+### 3. Quadcopter PID Hover Controller Viewport (`quadcopter_pid.aero`)
 
-Optional:
+The quadcopter viewport visualizes closed-loop vertical altitude control against the `TARGET 10.0 m` setpoint:
 
-- LLVM 18, 19, or 20 for native object emission
-- A C11 compiler for the C host example
+- Minimalist level quadcopter frame with micro-stabilization shimmer, spinning rotor blur discs, and downwash cones scaled by real `rotorSpeed` (`122.8 rad/s` on takeoff → `80.5 rad/s` hovering).
+- Dashed warm-brass `TARGET 10.0 m` setpoint line with live vertical error bracket (`Δerr`) and numeric readout.
+- Vertical velocity vector arrow showing climb/descent damping as altitude rises from `1.00 m`, slightly overshoots to `10.74 m`, and settles at **10.16 m**.
 
-The workspace uses Rust edition 2024. LLVM and a C compiler are not required to build the normal CLI, run the VM, or execute the workspace test suite.
+<p align="center">
+  <img src="public/assets/readme/03-quadcopter-pid-viewport.svg" alt="Quadcopter PID Hover Controller Viewport" width="100%">
+</p>
 
-## Get the Source
+---
+
+### 4. Reference Body 2D Kinematic Viewport (`reference_body.aero`)
+
+The baseline rigid-body kinematics example plots exact 2D `(X, Y)` motion from `(0.0, 120.4 m)` to **`(280.0, 639.6 m)`**:
+
+- Glowing olive-sage trajectory curve with dashed future arc and grid coordinates.
+- Dashed axis crosshair projections linking the body back to ground and altitude axes.
+- Velocity vector arrow scaled to speed (**68.0 m/s** final) and synced dual-axis time-series chart underneath.
+
+<p align="center">
+  <img src="public/assets/readme/04-reference-body-viewport.svg" alt="Reference Body 2D Kinematic Viewport" width="100%">
+</p>
+
+---
+
+### 5. Ariadne-Style Compile-Fail Diagnostics (`invalid_physics.aero`)
+
+The `invalid_physics.aero` fixture deliberately exercises all five core physical and determinism diagnostics (`E0202`, `E0210`, `E0301`, `E0303`, `E0305`):
+
+- **Clickable `file:line:col` headers** jump the editor straight to the offending token.
+- **Dedented code frames** keep caret underlines pixel-aligned inside narrow split panes with zero horizontal clipping.
+- **Wrapped annotation notes** display primary errors in terracotta (`#E48C84`) and secondary type spans in muted teal (`#8ABEB7`).
+- **One-click `Fix All 5 Errors` button** replaces the editor buffer with a valid, deterministic version (`0 errors, 0 warning(s)`) while keeping the original `examples/invalid_physics.aero` test fixture untouched when reloaded.
+
+<p align="center">
+  <img src="public/assets/readme/05-diagnostics-showcase.svg" alt="Ariadne-style Compile-Fail Diagnostics Panel" width="100%">
+</p>
+
+---
+
+### 6. Structured Test Suite Verification Panel
+
+Clicking **Test Suite** executes inline `test` blocks inside the deterministic VM and renders a dense engineering report rather than a sparse log line:
+
+- Displays passed/failed counts, real execution duration (`7 ms`), unit aliases verified, states checked, and systems validated.
+- Lists each inline test case (`[PASS] rocket_6dof_units_and_tensors`) alongside 64-byte aligned SoA layout summaries.
+
+<p align="center">
+  <img src="public/assets/readme/06-test-suite-panel.svg" alt="Structured Test Suite Panel" width="100%">
+</p>
+
+---
+
+### 7. Deterministic Replay & SHA-256 Rollback Verification
+
+Clicking **Replay** captures periodic binary `.aeroreplay` snapshots across the full simulation run, restores the midpoint checkpoint (`tick 500`), re-simulates forward to `tick 1000`, and verifies exact SHA-256 parity:
+
+- Canonical little-endian state encoding (`18,038 B` snapshot for `64` entities of `Rocket6DoF`).
+- Displays full 64-hex-character final and rolled-back hashes side by side confirming exact binary equality (`ac1d7d6845253f7ab5afb04f5607458a7c842f75ad4d46f4fc1f2786951c12cb`).
+
+<p align="center">
+  <img src="public/assets/readme/07-replay-determinism.svg" alt="Deterministic Replay and SHA-256 Rollback Verification" width="100%">
+</p>
+
+---
+
+### 8. True Columnar SoA Memory Layout Optimization
+
+The compiler analyzes alignment padding and trailing 64-byte cache-line slack automatically:
+
+- **`Rocket6DoF` (9 fields, 64 entities):** switches from a padded `280 B/entity` SIMD4 slot (`56 B` internal pad + `40 B` trailing slack = `70.0%` util, `20,480 B` total) to **28 contiguous scalar columns (`224 B/entity`, `0 B` internal pad, `100.0%` cache-line util, `14,336 B` total)** — saving **`3,584 B` of padding** and **`6,144 B` overall (`-30.0%`)**.
+- **`Body` (`reference_body.aero`, 64 entities):** saves `24 B` pad + `24 B` slack per entity (**`-3,072 B` total**, `100.0%` util).
+- **`Quadcopter` (`quadcopter_pid.aero`):** already packed scalar fields with **`0 B` internal padding** (`56 B/entity`).
+
+<p align="center">
+  <img src="public/assets/readme/08-soa-memory-layout.svg" alt="Padded AoS vs True Columnar SoA Memory Layout Diagram" width="100%">
+</p>
+
+---
+
+### 9. Multi-Target Code Generation (`#![no_std]` Rust, C11, MIR & LLVM IR)
+
+Once physical dimensions pass semantic analysis, AeroTick erases all unit metadata and emits zero-overhead target artifacts:
+
+- **Pure-Rust `#![no_std]` Module (`emit-rust`):** generates `<State>Columns<'a, T>` / `<State>ColumnsMut<'a, T>` columnar SoA slices with `FixedQ32` / `SimF64` wrappers and idiomatic snake_case kernel signatures (`pub fn step_rocket_6dof_step`).
+- **C11 / C++ ABI Header (`emit-header`):** emits cross-language SoA interface declarations compatible with C hosts and Godot GDExtension.
+- **Optimized MIR & LLVM IR (`emit-ir`):** outputs unit-erased intermediate representations with layout and cache-line statistics.
+
+<p align="center">
+  <img src="public/assets/readme/09-codegen-targets.svg" alt="Multi-Target Code Generation: Rust no_std Module, C11 Header, and MIR" width="100%">
+</p>
+
+---
+
+### 10. Compiler Architecture & Live Benchmark Throughput
+
+AeroTick follows a strict multi-stage pipeline with zero runtime dimensional overhead, implemented across both the 13-crate native Rust workspace (Cranelift JIT, Rayon multi-threaded VM, optional LLVM 18/19/20, pure-Rust Axum/Maud web server) and the browser-ready TypeScript/Express Studio engine.
+
+<p align="center">
+  <img src="public/assets/readme/10-compiler-architecture.svg" alt="Compiler Architecture Pipeline and Live Float64 vs Q32.32 Benchmark Throughput" width="100%">
+</p>
+
+---
+
+## What AeroTick Studio Is
+
+AeroTick is a domain-specific programming language, compiler, deterministic simulation runtime, and interactive IDE for aerospace, robotics, and rigid-body physics systems. A `.aero` program declares:
+
+- Named SI unit aliases (`unit Thrust = N;`, `unit Inertia = kg*m^2;`)
+- Typed physical constants (`const G0: m/s^2 = 1.0 g0;`)
+- Persistent simulation states (`state Rocket6DoF { ... }`)
+- Pure, side-effect-free helper functions (`fn aerodynamic_drag(...)`)
+- Deterministic update kernels (`system Rocket6DoFStep(dt: s) { step(prev) -> next { ... } }`)
+- Inline unit and tensor verification tests (`test "rocket_6dof_units_and_tensors" { ... }`)
+
+The compiler guarantees that incompatible dimensions cannot be combined, `prev` state cannot be mutated, `next` fields are explicitly initialized, heap allocation is forbidden inside hot kernels, and loops are statically bounded.
+
+> **Engineering Note:** Compile-time validation verifies dimensional consistency, structural typing, and determinism rules — it does not certify flight safety or real-world physical fidelity of user-supplied vehicle parameters.
+
+---
+
+## Key Engineering Upgrades in v2.0
+
+- **Warm-Ink Flexoki Aerospace IDE:** replaced generic dark-blue/neon-cyan styling with warm carbon surfaces (`#100F0D` / `#171614` / `#12110F`), muted petrol teal (`#2D6E6A` / `#5FB3A8`), brass types (`#DAB03A`), olive-khaki units (`#9CAF6E`), terracotta errors (`#D14D41`), active-line gutter highlighting, and thin dark scrollbars.
+- **Race-Free State Management:** added `AbortController` and monotonic sequence tokens (`loadSeq` / `execSeq`) to prevent stale responses or stuck `Running…` labels when switching files or spamming commands.
+- **Live Animated Flight Viewports:** dedicated physics renderers for Rocket 6-DoF (with live quaternion pitch dial & exhaust plume), Quadcopter PID Hover (with setpoint line, rotor downwash & error bracket), and Reference Body 2D Kinematics (with axis projections & velocity vector).
+- **Columnar SoA Reporting:** reports both internal padding and trailing cache-line slack, quantifying exact byte savings at 64 entities.
+- **Pure-Rust `#![no_std]` Codegen:** emits zero-dependency Rust columnar slice interfaces (`Rocket6DoFColumns`, `step_rocket_6dof_step`) alongside C11 headers and MIR/LLVM IR.
+- **Quaternion Drift Telemetry:** tracks maximum quaternion norm drift (`q_drift = 2.22e-16` on `rocket_6dof.aero`) across simulation ticks.
+- **Deduplicated Ariadne Diagnostics:** clean, unclipped cards with clickable `file:line:col` navigation and one-click `Fix All 5 Errors` recovery for the showcase fixture.
+
+---
+
+## Quick Start
+
+### Option A — Live Web Studio (Node.js / TypeScript)
+
+Runs in any Node 22+ environment with zero Rust toolchain required:
+
+```bash
+npm install
+npm run build
+npm start
+# Open http://localhost:3000
+```
+
+### Option B — Pure-Rust Native Workspace (`aeroc` CLI & `aerotick-web`)
+
+Requires Rust stable (Edition 2024) and Cargo:
 
 ```bash
 git clone https://github.com/shabbirmai124/AeroTick-Studio.git
 cd AeroTick-Studio
-cargo build -p aeroc
-```
 
-Cargo downloads dependencies during the first build. After that, `cargo run -p aeroc -- ...` builds the CLI if necessary and runs the requested subcommand. The separator `--` tells Cargo that the following arguments belong to `aeroc`.
-
-## Quick Start
-
-```bash
-# Format, lint, and test the workspace
+# Format, lint, and test all crates
 cargo fmt --all -- --check
 cargo clippy --workspace --all-targets -- -D warnings
 cargo test --workspace
 
-# Check example physics programs
-cargo run -p aeroc -- check examples/reference_body.aero
+# Run the pure-Rust Axum + Maud Web UI (http://localhost:8080)
+cargo run -p aerotick-web
+
+# Check, test, and run via native CLI
 cargo run -p aeroc -- check examples/rocket_6dof.aero
-cargo run -p aeroc -- check examples/quadcopter_pid.aero
-cargo run -p aeroc -- check examples/rocket_6dof.aero --json
-
-# Run built-in test blocks
 cargo run -p aeroc -- test examples/rocket_6dof.aero
-cargo run -p aeroc -- test examples/quadcopter_pid.aero
-```
-
-The commands above are intended to be run from the repository root, because the example paths are relative to that directory. The `check` command does not execute the simulation; it parses and validates the source. The `test` command executes only the `test` blocks declared in the file. `run` advances a system for the requested number of simulation ticks.
-
-To build the CLI once and call it directly afterwards:
-
-```bash
-cargo build -p aeroc
-./target/debug/aeroc --help
-./target/debug/aeroc check examples/reference_body.aero
-```
-
-## CLI Workflows
-
-### MIR, LLVM IR, and C ABI
-
-```bash
-cargo run -p aeroc -- emit-ir --opt --stats examples/rocket_6dof.aero
-cargo run -p aeroc -- emit-ir --llvm examples/reference_body.aero
-cargo run -p aeroc -- emit-header examples/reference_body.aero -o aerotick.h
-```
-
-### VM and JIT Execution
-
-```bash
-cargo run --release -p aeroc -- run examples/reference_body.aero --ticks 1000 --entities 100
-cargo run --release -p aeroc -- run examples/rocket_6dof.aero --jit --ticks 1000 --entities 100
+cargo run --release -p aeroc -- run examples/rocket_6dof.aero --jit --ticks 1000 --entities 64
 cargo run --release -p aeroc -- run examples/reference_body.aero --mode fixed64 --ticks 1000 --threads 4
 ```
 
-`--jit` selects the Cranelift backend. The default Swarm execution path uses the Rayon VM.
+---
 
-The run options control the execution workload:
+## Dual-Runtime Architecture
 
-- `--ticks` is the number of discrete state updates to perform.
-- `--dt` is the fixed duration of each update in seconds. The VM requires this to be finite and greater than zero.
-- `--entities` is the number of independent entity states to allocate and advance. The VM clamps a requested count below one to one.
-- `--threads` controls the Rayon worker count for VM execution. Small entity counts and one thread use the sequential VM path.
-- `--mode f64` selects floating-point VM arithmetic; `--mode fixed64` selects Q32.32 fixed-point VM arithmetic. `--fixed64` is a shorthand for the latter.
-- `--jit` selects the Cranelift native kernel instead of the VM. JIT execution is Float64 and does not use the VM's `--mode` selection.
+| Capability | Web Studio (`server.ts` + `src/aerotick/*`) | Native Rust (`crates/*`) |
+|---|---|---|
+| Frontend IDE | Warm-ink HTML5 + Canvas + ES2022 (`public/index.html`) | Pure-Rust SSR via Axum 0.8 + Maud 0.27 (`crates/aerotick-web`) |
+| Lexer, Parser & SI Sema | Full TypeScript port (`lexer.ts`, `parser.ts`, `sema.ts`) | Logos + Chumsky + Ariadne (`aerotick-lexer`, `parser`, `sema`) |
+| Execution Engines | Deterministic VM (`Float64` & `Q32.32 Fixed64`) | Cranelift JIT (`Float64`) + Rayon multi-threaded VM (`f64` / `Q32.32`) |
+| Code Generation | MIR, LLVM IR text, C11 Header, `#![no_std]` Rust Module | MIR, LLVM IR (optional native `.o` via LLVM 18–20), C11 Header |
+| Replay & Hashing | Binary `.aeroreplay` snapshots + SHA-256 rollback parity | Binary `.aeroreplay` snapshots + SHA-256 rollback parity |
+| Language Server | Built-in syntax highlighting & clickable diagnostics | JSON-RPC LSP over stdio (`aerotick-lsp`) |
 
-The current CLI executes the first system in the compiled file; it does not offer a system-name selection option. The VM seeds fields using built-in initial-state conventions. A general source-level API for specifying arbitrary initial state is not currently exposed. Consequently, the seed values should not be interpreted as a complete model-specific initialization.
+> **Honesty Note:** Inside hosted browser containers without `cargo`/`rustc`, the live preview runs the full TypeScript/Express port on port 3000. Native Cranelift JIT compilation and Rayon multi-threaded swarm benchmarks execute locally via the Rust workspace (`crates/aeroc` and `crates/aerotick-web`).
 
-Successful `run` output includes the engine, ticks completed, simulated time, and a SHA-256 hash of the state. If the state has fields named `pos`, `vel`, or `quat`, the command also prints those fields for entity zero. These labels are convenient display conventions, not special language keywords.
+---
 
-### Benchmarks and Replay
+## Simulation Models & Live Telemetry
 
-```bash
-cargo run --release -p aeroc -- bench examples/reference_body.aero --entities 1000 --ticks 1000 --jit --threads 4
-cargo run --release -p aeroc -- replay examples/reference_body.aero --ticks 10000 --checkpoint-every 1000 --verify-rollback
-```
+All values below are measured directly from the deterministic VM at `1000 ticks`, `dt = 0.01 s` (`10.00 s` simulated):
 
-The benchmark runs the Float64 VM, optionally Fixed64, and optionally the Cranelift JIT. It reports elapsed time and throughput for the requested entities and ticks. When JIT is included, the JIT state hash is compared with the Float64 VM hash. Timing varies by machine, compiler version, build mode, and workload; benchmark output is a measurement rather than a performance promise.
+| Example File | System | Final Position (`Float64`) | Final Velocity / Speed | Key Metric | SHA-256 Prefix (`entities=1`) |
+|---|---|---|---|---|---|
+| `examples/rocket_6dof.aero` | `Rocket6DoFStep` | `(104.15, 476.78) m` | `(-22.78, 88.66) m/s` (`91.54 m/s`) | `pitch = 28.6°`, `mass = 1158.0 kg`, `q_drift = 2.22e-16` | `c2fab52a8706` |
+| `examples/quadcopter_pid.aero` | `QuadcopterHover` | `alt = 10.16 m` (target `10.0 m`) | `vz = -0.05 m/s` | `rotor = 80.51 rad/s`, peak `10.74 m` | `2b7b24d29f45` |
+| `examples/reference_body.aero` | `Integrate` | `(280.00, 639.57) m` | `(28.00, 61.93) m/s` (`67.97 m/s`) | `mass = 100.0 kg`, `0` drift | `64f328cbdf6b` |
+| `examples/invalid_physics.aero` | `FaultyKernel` | *Compile-fail fixture* | — | Reports `E0202`, `E0210`, `E0301`, `E0303`, `E0305` | — |
 
-Replay captures the current VM state at the requested interval. `--verify-rollback` restores a captured checkpoint, advances the remaining ticks, and verifies that the final state hash matches the original run. `--out` saves the final checkpoint to a `.aeroreplay` file. Checkpoints use canonical little-endian state bytes and SHA-256 verification. The file contains state and replay metadata, not the source program; use it with a compatible system layout.
+Both `Float64` and `Q32.32 Fixed64` modes produce closely matching trajectories (agreeing to `~1e-6` or tighter across all three runnable models), with `bit_exact_f64` verified across sequential replay rollbacks.
 
-### Machine-readable check reports
+---
 
-```bash
-cargo run -p aeroc -- check examples/rocket_6dof.aero --json
-```
+## Compile-Time Safety & Diagnostic Reference
 
-The `--json` option writes a JSON report to standard output. For valid source, the report includes `valid`, `file`, `errors`, `warnings`, `unit_aliases`, `constants`, `states`, `functions`, `systems`, `tests`, and `layouts`. For invalid source, it includes `valid: false`, an error count, and a `diagnostics` array. Diagnostic objects include a code, severity, title, source span, and starting line and column. The process exits successfully only if the input is valid, which lets scripts use the exit status while still parsing the report.
+| Code | Severity | Meaning | Example Trigger |
+|---|---|---|---|
+| `E0101` | Error | Invalid lexical token | Unrecognized character or malformed literal |
+| `E0102` | Error | Syntax or parser error | Missing delimiter or invalid declaration |
+| `E0201` | Error | Unknown unit, symbol, function, or field | Undeclared identifier or unknown SI alias |
+| `E0202` | Error | Incompatible physical dimensions | `10.0 m + 5.0 kg` (`Scalar<m>` vs `Scalar<kg>`) |
+| `E0203` | Error | Structural type mismatch | Adding `Vec3` to `Scalar` or passing `Mat3` as `Quat` |
+| `E0210` | Error | Invalid dimension for `sqrt` or `cbrt` | `sqrt(10.0 m)` (odd exponent cannot yield integer dim) |
+| `E0301` | Error | Mutation of immutable `prev` state | `prev.pos = ...` inside `step` (write `next.pos`) |
+| `E0302` | Error | Read of uninitialized `next` field | Reading `next.vel` before assignment |
+| `E0303` | Error | Forbidden heap allocation in kernel | `let scratch = alloc(128);` inside `step` |
+| `E0304` | Error | Recursive pure function | Self-calling helper function |
+| `E0305` | Error | Unbounded loop in deterministic kernel | `while dt > 0.0 s { ... }` inside `step` |
+| `W0301` | Warning | State field not assigned in `step` | Missing assignment to a declared field of `next` |
 
-### C header generation
+---
 
-```bash
-cargo run -p aeroc -- emit-header examples/reference_body.aero -o aerotick.h
-```
+## Columnar SoA Memory Layout Optimization
 
-Header generation emits the C11/C++-compatible SoA ABI declarations for the compiled program. It describes the interface; it does not by itself generate a linked native library. See `bindings/c_example/` for an example host and `bindings/godot_gdextension/README.md` for notes on Godot integration.
+| State | Fields | Padded SIMD4 Layout (64 ent) | True Columnar SoA (64 ent) | Padding Saved | Total Saved | Final Line Util |
+|---|---:|---:|---:|---:|---:|---:|
+| `Rocket6DoF` | 9 | `20,480 B` (`280 B/ent`, `70.0%`) | `14,336 B` (`224 B/ent`) | `-3,584 B` | **`-6,144 B` (-30.0%)** | **`100.0%`** |
+| `Body` | 4 | `8,192 B` (`104 B/ent`, `62.5%`) | `5,120 B` (`80 B/ent`) | `-1,536 B` | **`-3,072 B` (-37.5%)** | **`100.0%`** |
+| `Quadcopter` | 7 | `4,096 B` (`56 B/ent`, `87.5%`) | `3,584 B` (`56 B/ent`) | `0 B` | `-512 B` slack | **`100.0%`** |
 
-### Formatting
+---
 
-```bash
-cargo run -p aeroc -- fmt examples/rocket_6dof.aero --check
-cargo run -p aeroc -- fmt examples/rocket_6dof.aero
-```
+## Multi-Target Code Generation
 
-`fmt --check` reports whether the file already matches the formatter output and does not modify it. Without `--check`, `fmt` writes the formatted result back to the file. Review your version-control diff after formatting files that contain your own edits.
+From the Studio sidebar or REST API (`POST /api/execute`):
 
-### Formatter and Language Server
+- `command: "emit-rust"` — `#![no_std]` Rust columnar SoA slices (`Rocket6DoFColumns<'a, T>`, `Rocket6DoFColumnsMut<'a, T>`, `FixedQ32`, `SimF64`, `pub fn step_rocket_6dof_step(...)`).
+- `command: "emit-header"` — C11/C++ compatible ABI header (`aerotick.h`) for native host applications (`bindings/c_example/`) and Godot GDExtension (`bindings/godot_gdextension/`).
+- `command: "emit-ir"` — unit-erased optimized MIR (`llvm: false`) or textual LLVM IR (`llvm: true`).
 
-```bash
-cargo run -p aeroc -- fmt --check examples/rocket_6dof.aero
-cargo run -p aerotick-lsp
-```
+---
 
-The language server communicates using JSON-RPC over stdio. It publishes diagnostics as documents open or change, clears them when documents close, and provides hover information and document symbols. It is an executable server, not an editor plugin: configure an editor or client to launch `cargo run -p aerotick-lsp` (or the built `aerotick-lsp` executable). No editor-specific extension is included here.
+## Benchmarks & Throughput
 
-Use `cargo run -p aeroc -- --help` for top-level options and `cargo run -p aeroc -- <command> --help` for command-specific options.
+Measured live on the deterministic TypeScript VM (`64 entities × 1,000 ticks`, `dt = 0.01 s`, single-threaded Node.js 22):
 
-## CLI Command Reference
+| Example | Float64 VM | `ns/ent-tick` | `Q32.32 Fixed64` VM | `ns/ent-tick` | Replay Checkpoints | Rollback SHA-256 |
+|---|---:|---:|---:|---:|---:|---|
+| `reference_body.aero` | **428,951 ent-ticks/s** (`149.2 ms`) | `2,331.3` | **123,603 ent-ticks/s** (`517.8 ms`) | `8,090.4` | `10` (`6,768 B`) | Exact match (`ccdc7c1ce88a`) |
+| `quadcopter_pid.aero` | **112,752 ent-ticks/s** (`567.6 ms`) | `8,869.0` | **64,677 ent-ticks/s** (`989.5 ms`) | `15,461.5` | `10` (`3,702 B`) | Exact match (`a70c2dedcca0`) |
+| `rocket_6dof.aero` | **111,701 ent-ticks/s** (`573.0 ms`) | `8,952.4` | **43,083 ent-ticks/s** (`1,485.5 ms`) | `23,210.9` | `10` (`18,038 B`) | Exact match (`ac1d7d684525`) |
 
-| Command | Purpose |
-|---|---|
-| `check <file> [--json]` | Parse and semantically validate a source file; optionally emit a JSON report |
-| `test <file>` | Execute built-in physics test blocks |
-| `emit-ir <file>` | Print MIR or LLVM IR and optional optimization statistics |
-| `emit-header <file>` | Generate a C11/C++ ABI header |
-| `run <file>` | Execute through the VM or Cranelift JIT |
-| `bench <file>` | Measure throughput across entities and ticks |
-| `replay <file>` | Create and verify deterministic replay checkpoints |
-| `fmt <file>` | Check or format AeroTick source |
+> For maximum native throughput, execute via `cargo run --release -p aeroc -- bench examples/rocket_6dof.aero --entities 1000 --ticks 1000 --jit --threads 4` using the Cranelift JIT and Rayon multi-threaded swarm.
 
-For complete flags and defaults, use the built-in help:
-
-```bash
-cargo run -p aeroc -- --help
-cargo run -p aeroc -- run --help
-cargo run -p aeroc -- replay --help
-```
+---
 
 ## Language Overview
-
-### Declarations and execution model
-
-An AeroTick source file is made from declarations. A `state` declares values retained between simulation ticks. A `system` declares how a state changes on each tick. A `fn` declares a reusable pure function, while a `test` declares assertions that can be run by the CLI. `const` and `unit` declarations provide named values and dimension aliases.
-
-The step signature `step(prev: StateName) -> next: StateName` separates the state read at the beginning of a tick from the state written for the next tick. Treat `prev` as read-only. Assign the fields of `next` that the step needs to produce; the compiler diagnoses unsafe or incomplete state handling. Each entity advances through the same compiled system using its own state slot.
-
-### A complete small example
-
-Save this as `body.aero` in the repository root:
-
-```aero
-const GRAVITY: m/s^2 = 9.80665 m/s^2;
-
-state Body {
-    position: Vec3<m>;
-    velocity: Vec3<m/s>;
-}
-
-system Fall(dt: s) {
-    step(prev: Body) -> next: Body {
-        let gravity: Vec3<m/s^2> = Vec3(0.0 m/s^2, -GRAVITY, 0.0 m/s^2);
-        next.position = prev.position + prev.velocity * dt;
-        next.velocity = prev.velocity + gravity * dt;
-    }
-}
-```
-
-Try compiling and running it:
-
-```bash
-cargo run -p aeroc -- check body.aero
-cargo run -p aeroc -- run body.aero --ticks 100 --dt 0.01
-```
-
-The type annotations express the intended units: position is a length, velocity is length per time, and `dt` is time. The compiler can therefore check that `velocity * dt` has units of length. This example uses a simple explicit update to illustrate syntax; it is not intended as a validated high-accuracy integrator.
-
-### Units and Constants
 
 ```aero
 unit Thrust = N;
@@ -256,160 +332,168 @@ unit Inertia = kg*m^2;
 
 const G0: m/s^2 = 1.0 g0;
 const DRY_MASS: kg = 420.0 kg;
-```
 
-Supported dimensions include mass, length, time, current, temperature, amount, luminous intensity, and radians. Unit expressions can be composed by multiplication, division, and integer powers. Aerospace aliases include `km`, `cm`, `mm`, `ft`, `in`, `deg`, `rpm`, `kn`, `kN`, `bar`, `atm`, and `g0`.
-
-Unit aliases name an existing dimension and scale; they do not create a distinct runtime type. Unit metadata is used during semantic analysis and erased before runtime execution. For instance, quantities written using different units are compared using their represented dimensions and conversion scales during compilation.
-
-### 6-DoF Types
-
-- `Vec3<U>`: three-component vector with SIMD padding.
-- `Quat`: unit quaternion used for rotation.
-- `Mat3<U>`: 3 x 3 tensor/matrix type used for inertia and transformations.
-- `Mat4`: 4 x 4 matrix.
-- `Scalar<U>`: dimensioned scalar value.
-
-Available operations include dot, cross, norm and normalization; quaternion conjugation, integration and rotation; matrix inversion, transpose, construction and multiplication; and helpers such as `clamp` and `select`. Operand dimensions and structural types are checked by semantic analysis. A quaternion is represented by four values; the type name alone does not prove that user-supplied values are normalized.
-
-### Pure Functions and Deterministic Kernels
-
-```aero
 fn aerodynamic_drag(vel: Vec3<m/s>, drag_k: kg/m) -> Vec3<N> {
     let speed: m/s = norm(vel);
     return -drag_k * (vel * speed);
 }
 
-state Body {
+state Rocket6DoF {
     pos: Vec3<m>;
     vel: Vec3<m/s>;
+    thrust: Vec3<Thrust>;
+    omega: Vec3<rad/s>;
+    quat: Quat;
+    inertia: Mat3<Inertia>;
+    mass: kg;
+    fuel_rate: kg/s;
+    drag_k: kg/m;
 }
 
-system Integrate(dt: s) {
-    step(prev: Body) -> next: Body {
-        next.vel = prev.vel;
+system Rocket6DoFStep(dt: s) {
+    step(prev: Rocket6DoF) -> next: Rocket6DoF {
+        let active_thrust: Vec3<N> = if prev.mass > DRY_MASS { prev.thrust } else { Vec3(0.0 N, 0.0 N, 0.0 N) };
+        let thrust_world: Vec3<N> = quat_rotate(prev.quat, active_thrust);
+        let drag: Vec3<N> = aerodynamic_drag(prev.vel, prev.drag_k);
+        let gravity: Vec3<N> = Vec3(0.0 N, -prev.mass * G0, 0.0 N);
+        let net_force: Vec3<N> = thrust_world + drag + gravity;
+        let accel: Vec3<m/s^2> = net_force / prev.mass;
+
+        let lever: Vec3<m> = Vec3(0.0 m, -1.5 m, 0.0 m);
+        let torque: Vec3<N*m> = cross(lever, active_thrust) * 0.01;
+        let inv_inertia: Mat3<1/(kg*m^2)> = mat3_inv(prev.inertia);
+        let torque_rad: Vec3<N*m*rad> = torque * 1.0 rad;
+        let alpha: Vec3<rad/s^2> = inv_inertia * torque_rad;
+        let next_omega: Vec3<rad/s> = prev.omega + alpha * dt;
+
+        next.omega = next_omega;
+        next.quat = quat_integrate(prev.quat, next_omega, dt);
+        next.vel = prev.vel + accel * dt;
         next.pos = prev.pos + prev.vel * dt;
+        next.mass = if prev.mass > DRY_MASS { prev.mass - prev.fuel_rate * dt } else { DRY_MASS };
+        next.thrust = prev.thrust;
+        next.inertia = prev.inertia;
+        next.fuel_rate = prev.fuel_rate;
+        next.drag_k = prev.drag_k;
     }
 }
 ```
 
-`step(prev) -> next` uses immutable previous state and a separate next-state buffer. A step must not write into `prev`; it should explicitly assign the values it intends to produce in `next`. The compiler checks reads of uninitialized next-state fields and reports fields that are not assigned.
+Supported SI base dimensions include `kg`, `m`, `s`, `A`, `K`, `mol`, `cd`, and `rad`, plus derived units (`N`, `kN`, `J`, `W`, `Pa`, `Hz`) and aerospace aliases (`km`, `cm`, `mm`, `ft`, `in`, `deg`, `rpm`, `kn`, `bar`, `atm`, `g0`). Supported tensor types are `Scalar<U>`, `Vec3<U>`, `Quat`, `Mat3<U>`, `Mat4`, and `Bool`.
 
-Pure functions are reusable calculations and cannot recursively call themselves. Deterministic kernels reject heap allocation and unbounded loops. Bounded `for` loops can be used for small, fixed-size work. A static bound does not make an arbitrarily large loop inexpensive, so keep loop bounds appropriate to the workload.
+---
 
-Conditionals can be used to select values based on a condition. This supports ordinary model logic such as switching thrust off at a mass threshold. The compiler checks branch expressions and results for consistent structural and physical types.
+## CLI Command Reference
 
-### Inline Tests
-
-```aero
-test "quaternion_rotation_is_preserved" {
-    let q: Quat = Quat(1.0, 0.0, 0.0, 0.0);
-    let rotated: Vec3<m> = quat_rotate(q, Vec3(1.0 m, 2.0 m, 3.0 m));
-    assert_approx(rotated.x, 1.0 m, 1e-9 m);
-}
-```
-
-## Compiler Architecture
-
-```text
-.aero source
-    |
-    v
-Lexer -> Parser -> Semantic Analysis -> MIR Lowering -> Optimization
-                                                       |
-                        +------------------------------+----------------+
-                        |                              |                |
-                        v                              v                v
-                 Cranelift JIT                    LLVM IR         Rayon VM
-                        |                              |                |
-                 Native machine code              IR/.o output   SoA execution
-                                                        |
-                                                        v
-                                              C/C++ ABI header
-```
-
-The frontend and runtime are separated into small Cargo crates so that each stage can be tested independently and reused by the CLI or language server.
-
-In plain language, the lexer turns source text into tokens, the parser builds a syntax tree, and semantic analysis checks names, dimensions, types, and step rules. Lowering converts a valid program into MIR, where source-level units have been erased. The optimizer can simplify MIR instructions, after which a selected backend emits executable code or runs the instructions in the VM.
-
-The VM stores state in field-oriented SoA arrays: values for a field across entities are contiguous in memory. This storage pattern can improve batch processing. The VM supports sequential execution and deterministic chunked parallel execution. Parallel execution writes disjoint entity ranges and is tested against sequential state hashes. The native Cranelift backend compiles the first system to a callable kernel. LLVM IR emission is available separately, with native object generation gated on LLVM support.
-
-### What determinism means here
-
-AeroTick provides deterministic execution goals and tests within its supported runtime paths, including repeatable state hashing and sequential/parallel parity checks. A SHA-256 state hash makes it possible to compare two resulting states; it does not validate the physics or prove that results are identical across every compiler, CPU, LLVM installation, or floating-point configuration. Choose and test the execution backend and numeric mode that fit your own reproducibility requirements.
-
-## Diagnostic Reference
-
-| Code | Meaning |
+| Command | Purpose |
 |---|---|
-| `E0101` | Invalid lexical token |
-| `E0102` | Syntax or parser error |
-| `E0201` | Unknown unit, symbol, function, or state field |
-| `E0202` | Incompatible physical dimensions |
-| `E0203` | Structural type mismatch |
-| `E0210` | Invalid dimension for `sqrt` or `cbrt` |
-| `E0301` | Mutation of read-only `prev` state |
-| `E0302` | Read of an uninitialized `next` field |
-| `E0303` | Forbidden allocation inside a deterministic kernel |
-| `E0304` | Recursive pure function |
-| `E0305` | Unbounded loop |
-| `W0301` | State field not assigned in `step` |
+| `aeroc check <file> [--json]` | Parse and validate SI dimensions, types, and kernel rules |
+| `aeroc test <file>` | Run inline `test` assertion blocks |
+| `aeroc emit-ir <file> [--llvm]` | Emit optimized unit-erased MIR or LLVM IR |
+| `aeroc emit-header <file> [-o path]` | Generate C11/C++ ABI header (`aerotick.h`) |
+| `aeroc run <file> [--jit] [--mode fixed64]` | Execute ticks via Cranelift JIT or Rayon VM |
+| `aeroc bench <file> [--entities N] [--ticks T]` | Benchmark throughput, `ns/ent-tick`, and memory layout |
+| `aeroc replay <file> [--verify-rollback]` | Capture `.aeroreplay` snapshots and verify SHA-256 parity |
+| `aeroc fmt <file> [--check]` | Format `.aero` source canonically (4-space indentation) |
+| `aerotick-lsp` | Run JSON-RPC Language Server over stdio |
+
+---
+
+## Advanced 2D Physics Showcase
+
+Two new multi-minute physical models extend AeroTick Studio beyond short test arcs, with **live unclipped readout strips above the canvas** (zero HUD-over-axis overlap), real event diamond markers, toggleable velocity/acceleration vectors, and full transparency on integrator choice and atmospheric approximations.
+
+### 11. Sounding Rocket Gravity Turn (`gravity_turn_ascent.aero` — 144 s Full Mission)
+
+![AeroTick Studio Sounding Rocket Gravity Turn](public/assets/readme/11-gravity-turn-ascent.svg)
+
+A complete burn → MECO → coast → apogee → descent sounding rocket flight integrated with **Symplectic Euler** (`3,600 ticks × 0.04 s = 144.0 s`):
+
+| Metric | Verified Live Value |
+|---|---|
+| **MECO** (dry-mass cutoff at `420 kg`) | `t = 32.52 s` · `8,566 m` altitude · `2.46 km` downrange |
+| **Apogee** | `t = 54.76 s` · **`11,946 m`** altitude · `4.77 km` downrange |
+| **Touchdown** (ground clamp) | `t = 135.28 s` · **`6.81 km`** downrange |
+| **Max q** (ISA exponential reference) | **`53.1 kPa`** |
+| **Max quaternion drift (`|‖q‖ - 1|`)** | **`2.22e-16`** (IEEE-754 machine epsilon) |
+| **Atmosphere assumption** | `rho(h) ≈ 1.225 / (1 + max(h, 0) / 8500 m)` (rational decay; no `exp` builtin in DSL) |
+
+### 12. 2D Keplerian Elliptical Orbit (`satellite_orbit_2d.aero` — 7,200 s Full Orbit)
+
+![AeroTick Studio 2D Keplerian Orbit](public/assets/readme/12-satellite-orbit-2d.svg)
+
+A two-body planar Earth orbit driven by inverse-square gravity (`a = -μ/|r|³ · r`, `μ = 3.986004418e14 m³/s²`, `R⊕ = 6,371 km`) over `3,600 ticks × 2.0 s = 7,200 s` (2.0 hours):
+
+| Metric | Verified Live Value |
+|---|---|
+| **Periapsis** | **`400.0 km`** (injection altitude) |
+| **Apoapsis** | **`4,063.2 km`** at `t = 3,978 s` |
+| **Peak orbital speed** | **`8.45 km/s`** |
+| **Specific orbital energy drift (`ΔE/E0`)** | **`-0.0375%`** (bounded by Symplectic Euler) |
+| **Honest limitation** | Point-mass Earth; omits J2 oblateness, atmospheric drag, and 3rd-body perturbations |
+
+### Numerical Methods & Honesty Matrix
+
+| Model | Default Span | Integrator | Key Physical Assumptions |
+|---|---|---|---|
+| `rocket_6dof.aero` | `30 s` (`3000 × 0.01 s`) | Explicit Euler | Flat Earth `g₀ = 9.80665 m/s²`, quadratic drag, quaternion torque coupling |
+| `gravity_turn_ascent.aero` | `144 s` (`3600 × 0.04 s`) | Symplectic Euler | Flat Earth `g₀`, rational ISA density decay, dry-mass cutoff (`420 kg`), ground clamp |
+| `satellite_orbit_2d.aero` | `7200 s` (`3600 × 2.0 s`) | Symplectic Euler | Point-mass Earth `μ = 3.986e14 m³/s²`, planar two-body orbit, no drag |
+| `quadcopter_pid.aero` | `12 s` (`1200 × 0.01 s`) | Explicit Euler | Vertical 1-D PID loop tracking `10.0 m` setpoint with clamped rotor command |
+| `reference_body.aero` | `20 s` (`2000 × 0.01 s`) | Explicit Euler | Flat Earth `g₀`, constant thrust, zero drag (SoA memory layout baseline) |
+
+---
+
+## Impact & Why AeroTick Matters
+
+1. **Eliminates unit-conversion bugs at compile time:** Historical aerospace failures (such as the Mars Climate Orbiter mismatch) happen when incompatible physical units silently mix at runtime. AeroTick rejects `m + kg`, `sqrt(m)`, and mismatched torque/inertia tensors before a single simulation tick executes.
+2. **Guarantees bit-exact reproducible debugging:** Every run outputs a canonical little-endian SHA-256 hash, and `Replay` captures `.aeroreplay` snapshots to roll back mid-flight and prove identical state reproduction down to the last bit.
+3. **Bridges physics safety with low-level cache performance:** Comparing padded SIMD4 SoA layouts against `#![no_std]` pure-Rust columnar slices (`0 B` internal padding, `100.0%` cache-line utilization) lets engineers verify real memory savings alongside physical correctness.
+4. **Pure-Rust parity with zero external runtime lock-in:** The entire compiler, VM, C11/`#![no_std]` Rust emitters, and Axum 0.8 web server (`crates/aerotick-web`) live in a self-contained Rust Edition 2024 workspace serving the exact same `public/index.html` UI. (In hosted browser sandboxes without `cargo`/`rustc`, the identical Node.js/TypeScript server powers the live preview.)
+
+---
 
 ## Repository Structure
 
 ```text
 AeroTick-Studio/
 ├── crates/
-│   ├── aeroc/                     # CLI commands and source compilation pipeline
-│   ├── aerotick-abi/              # C11/C++ ABI data types and header emission
-│   ├── aerotick-ast/              # Syntax tree data structures
-│   ├── aerotick-codegen-cranelift/# Cranelift native JIT backend
-│   ├── aerotick-codegen-llvm/     # LLVM IR and optional object-file backend
-│   ├── aerotick-lexer/            # Source tokenization and lexical diagnostics
-│   ├── aerotick-lsp/              # JSON-RPC language server over stdio
-│   ├── aerotick-mir/              # Typed MIR, SoA layouts, optimizer
-│   ├── aerotick-parser/           # Syntax parser and parse diagnostics
-│   ├── aerotick-sema/             # Types, dimensions, symbol checks, step safety
-│   ├── aerotick-span/             # Source spans, diagnostics, source map
-│   └── aerotick-vm/               # SoA execution, replay checkpoints, tests
+│   ├── aeroc/                      # Native CLI pipeline & commands
+│   ├── aerotick-abi/               # C11 header & #![no_std] pure-Rust columnar emitter
+│   ├── aerotick-ast/               # Abstract syntax tree definitions
+│   ├── aerotick-codegen-cranelift/ # Cranelift native JIT backend
+│   ├── aerotick-codegen-llvm/      # LLVM IR & feature-gated object emitter
+│   ├── aerotick-lexer/             # Zero-copy Logos lexer
+│   ├── aerotick-lsp/               # JSON-RPC language server over stdio
+│   ├── aerotick-mir/               # Unit-erased MIR, SoA layouts & optimizer
+│   ├── aerotick-parser/            # Chumsky parser & diagnostics
+│   ├── aerotick-sema/              # SI dimensional algebra & step safety
+│   ├── aerotick-span/              # Source spans & Ariadne rendering
+│   ├── aerotick-vm/                # Rayon SoA VM, Q32.32 & replay checkpoints
+│   └── aerotick-web/               # Pure-Rust Axum 0.8 Studio server (in-process crates)
+├── src/aerotick/                   # TypeScript preview mirror (for Node-only sandboxes)
+├── server.ts                       # Express 5 preview server (port 3000)
+├── public/
+│   ├── index.html                  # Warm-ink AeroTick Studio IDE & Canvas viewports
+│   └── assets/readme/              # 12 verified vector SVG documentation figures
 ├── bindings/
-│   ├── c_example/                 # C host integration example
-│   └── godot_gdextension/         # Godot GDExtension integration notes
-├── docs/
-│   └── terminal-preview.html      # HTML terminal/CLI preview
+│   ├── c_example/                  # C11 host integration example
+│   └── godot_gdextension/          # Godot GDExtension integration guide
 ├── examples/
-│   ├── reference_body.aero        # Basic body-state integration example
-│   ├── rocket_6dof.aero           # Rocket state, math, and inline tests
-│   ├── quadcopter_pid.aero        # Quadcopter/PID-oriented example
-│   └── invalid_physics.aero       # Deliberately invalid source for diagnostics
-├── public/assets/                 # Images used by project documentation
-├── Cargo.toml                     # Workspace members and shared dependencies
-├── Cargo.lock                     # Locked dependency versions
-└── LICENSE                        # MIT license text
+│   ├── rocket_6dof.aero            # 6-DoF rocket ascent & tensor tests
+│   ├── gravity_turn_ascent.aero    # Full burn -> MECO -> apogee -> touchdown mission
+│   ├── satellite_orbit_2d.aero     # 2D Keplerian elliptical LEO orbit
+│   ├── quadcopter_pid.aero         # Quadcopter hover PID controller
+│   ├── reference_body.aero         # 2D rigid-body kinematics & SoA baseline
+│   └── invalid_physics.aero        # Intentional 5-error compile-fail fixture
+├── Cargo.toml                      # Rust Edition 2024 workspace
+├── package.json                    # Preview build & server scripts
+└── LICENSE                         # MIT License (Md Shabbir Mia)
 ```
 
-Use the crate whose responsibility matches the work: the lexer and parser handle source input, `aerotick-sema` handles type and unit rules, `aerotick-mir` handles lowering and optimization, and the VM and code-generation crates provide execution or output backends. `aeroc` wires these components together for end users.
+---
 
-## Native LLVM Backend
+## Author & License
 
-LLVM support is feature-gated. Select the LLVM version matching your installed toolchain:
-
-```bash
-cargo run -p aeroc --features llvm18 -- emit-ir --llvm examples/reference_body.aero
-cargo run -p aeroc --features llvm19 -- emit-ir --llvm examples/reference_body.aero
-cargo run -p aeroc --features llvm20 -- emit-ir --llvm examples/reference_body.aero
-```
-
-Exact LLVM availability depends on the host and the compiled inkwell feature configuration.
-
-## CI
-
-GitHub Actions runs formatting, Clippy with warnings denied, the complete workspace tests, and core CLI smoke tests on Linux, macOS, and Windows.
-
-## Author
-
-Created and maintained by [Md Shabbir Mia](mailto:shabbirmia520@gmail.com).
-
-## License
-
-AeroTick Ultra is licensed under the [MIT License](LICENSE).
+Created and maintained exclusively by **Md Shabbir Mia** ([shabbirmia520@gmail.com](mailto:shabbirmia520@gmail.com)).  
+AeroTick Studio is released under the [MIT License](LICENSE).

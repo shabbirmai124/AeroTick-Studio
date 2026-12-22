@@ -13,48 +13,53 @@
   <style>
     :root {
       color-scheme: dark;
-      /* 60% Neutral Obsidian-Graphite Canvas */
-      --bg-canvas: #0b0d12;
-      --bg-editor: #0e1117;
-      --bg-console: #0b0e14;
-      /* 30% Structural Surfaces & Hairlines */
-      --bg-chrome: #10141b;
-      --bg-rail: #0f131a;
-      --bg-surface: #151a23;
-      --bg-surface-hover: #1b222e;
-      --bg-active: #1c2432;
-      --line: rgba(255, 255, 255, 0.075);
-      --line-strong: rgba(255, 255, 255, 0.14);
-      --line-focus: rgba(56, 163, 216, 0.65);
+      /* Warm-Ink / Flexoki Aerospace Surfaces */
+      --bg-canvas: #100F0D;
+      --bg-editor: #171614;
+      --bg-console: #12110F;
+      --bg-chrome: #131210;
+      --bg-rail: #141311;
+      --bg-surface: #1B1A17;
+      --bg-surface-hover: #22211E;
+      --bg-active: #1E2423;
+      --line: #2A2926;
+      --line-strong: #3A3834;
+      --line-focus: rgba(95, 179, 168, 0.65);
 
-      /* Ink Hierarchy (WCAG AA+ on dark graphite) */
-      --ink-primary: #e8ecf2;
-      --ink-secondary: #a2adbd;
-      --ink-muted: #6e7b8e;
-      --ink-faint: #4b5565;
+      /* Ink Hierarchy (Warm off-white, never pure #fff) */
+      --ink-primary: #E6E4D9;
+      --ink-secondary: #B7B5AC;
+      --ink-muted: #878580;
+      --ink-faint: #575652;
 
-      /* 10% Calibrated Aerospace Accent & Semantic States */
-      --accent: #38a3d8;
-      --accent-hover: #4db3e6;
-      --accent-soft: rgba(56, 163, 216, 0.12);
-      --accent-ink: #06131c;
+      /* Human-crafted Petrol Teal / Olive / Brass / Terracotta Accents */
+      --accent: #3AA99F;
+      --accent-hover: #357D78;
+      --accent-soft: #1E2423;
+      --accent-run-bg: #2D6E6A;
+      --accent-run-border: #3A8A84;
+      --accent-ink: #ECF5F4;
 
-      --ok: #34d399;
-      --ok-soft: rgba(52, 211, 153, 0.1);
-      --warn: #fbbf24;
-      --err: #f87171;
-      --err-soft: rgba(248, 113, 113, 0.1);
+      --ok: #879A39;
+      --ok-soft: rgba(135, 154, 57, 0.14);
+      --warn: #DA702C;
+      --err: #D14D41;
+      --err-soft: rgba(209, 77, 65, 0.14);
 
-      /* Syntax Theme (Balanced Precision Dark) */
-      --tok-kw: #c4b5fd;
-      --tok-type: #6cc4ea;
-      --tok-unit: #5eead4;
-      --tok-fn: #f0f4f8;
-      --tok-num: #e8b86d;
-      --tok-str: #86d3a5;
-      --tok-cmt: #5c677a;
-      --tok-op: #8b97a8;
-      --tok-attr: #f3a683;
+      /* Syntax Theme (Dusty Plum / Brass / Olive-Khaki / Teal / Amber) */
+      --tok-kw: #B08CC2;
+      --tok-type: #DAB03A;
+      --tok-unit: #9CAF6E;
+      --tok-fn: #5FB3A8;
+      --tok-num: #DA702C;
+      --tok-str: #879A39;
+      --tok-cmt: #6C6A64;
+      --tok-op: #74726B;
+      --tok-attr: #D8A35B;
+
+      /* Scrollbars */
+      --scrollbar-thumb: #2E2D2A;
+      --scrollbar-thumb-hover: #44423D;
 
       /* Typography */
       --font-ui: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -69,6 +74,11 @@
       box-sizing: border-box;
       margin: 0;
       padding: 0;
+    }
+
+    ::selection {
+      background: rgba(58, 169, 159, 0.28);
+      color: #F4F2EA;
     }
 
     html, body {
@@ -98,22 +108,19 @@
       outline-offset: 2px;
     }
 
-    /* Subtle dark scrollbars */
+    /* Thin dark warm-ink scrollbars */
     * {
       scrollbar-width: thin;
-      scrollbar-color: #272f3d transparent;
+      scrollbar-color: var(--scrollbar-thumb) transparent;
     }
-    *::-webkit-scrollbar { width: 9px; height: 9px; }
+    *::-webkit-scrollbar { width: 6px; height: 6px; }
     *::-webkit-scrollbar-track { background: transparent; }
     *::-webkit-scrollbar-thumb {
-      background: #232a36;
-      border: 2px solid transparent;
-      background-clip: content-box;
-      border-radius: 99px;
+      background: var(--scrollbar-thumb);
+      border-radius: 3px;
     }
     *::-webkit-scrollbar-thumb:hover {
-      background: #343f52;
-      background-clip: content-box;
+      background: var(--scrollbar-thumb-hover);
     }
 
     /* ── Top Bar Contract (3 zones, single row, 52px) ── */
@@ -133,7 +140,7 @@
       font-size: 15px;
       font-weight: 600;
       letter-spacing: -0.01em;
-      color: #f4f6fa;
+      color: var(--ink-primary);
       white-space: nowrap;
       flex-shrink: 0;
       text-decoration: none;
@@ -154,7 +161,7 @@
       padding: 0 2px;
       font-size: 13.5px;
       font-weight: 500;
-      color: var(--ink-secondary);
+      color: var(--ink-muted);
       cursor: pointer;
       white-space: nowrap;
       flex-shrink: 0;
@@ -164,7 +171,7 @@
     }
 
     .nav-btn:hover { color: var(--ink-primary); }
-    .nav-btn.is-active { color: #f4f6fa; }
+    .nav-btn.is-active { color: var(--ink-primary); }
     .nav-btn.is-active::after {
       content: "";
       position: absolute;
@@ -172,9 +179,9 @@
       right: 0;
       bottom: 0;
       height: 2px;
-      background: var(--accent);
+      background: var(--tok-fn);
     }
-    .nav-btn:disabled { opacity: 0.5; cursor: wait; }
+    .nav-btn:disabled { opacity: 0.55; cursor: wait; }
 
     .topbar-action {
       flex-shrink: 0;
@@ -182,13 +189,13 @@
 
     .btn-primary {
       height: 34px;
-      padding: 0 16px;
-      background: var(--accent);
+      padding: 0 15px;
+      background: var(--accent-run-bg);
       color: var(--accent-ink);
-      border: 1px solid transparent;
-      border-radius: var(--radius-sm);
+      border: 1px solid var(--accent-run-border);
+      border-radius: 6px;
       font-size: 13px;
-      font-weight: 600;
+      font-weight: 500;
       letter-spacing: -0.005em;
       cursor: pointer;
       white-space: nowrap;
@@ -210,7 +217,7 @@
       flex: 1;
       min-height: 0;
       display: grid;
-      grid-template-columns: 218px minmax(0, 1fr);
+      grid-template-columns: 214px minmax(0, 1fr);
     }
 
     .sidebar {
@@ -220,19 +227,23 @@
       flex-direction: column;
       overflow-y: auto;
       min-height: 0;
+      padding-bottom: 20px;
     }
 
     .rail-section {
-      padding: 18px 16px;
+      padding: 14px 14px;
       border-bottom: 1px solid var(--line);
     }
-    .rail-section:last-child { border-bottom: none; }
+    .rail-section:last-child {
+      border-bottom: none;
+      padding-bottom: 22px;
+    }
 
     .rail-title {
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 600;
       color: var(--ink-muted);
-      margin-bottom: 10px;
+      margin-bottom: 8px;
       letter-spacing: 0.01em;
     }
 
@@ -245,35 +256,38 @@
     .file-item {
       width: 100%;
       background: transparent;
-      border: none;
-      border-radius: var(--radius-sm);
-      padding: 8px 10px;
+      border: 1px solid transparent;
+      border-left: 2px solid transparent;
+      border-radius: 4px;
+      padding: 7px 9px;
       text-align: left;
       cursor: pointer;
       display: flex;
       flex-direction: column;
       gap: 2px;
-      transition: background 140ms var(--ease), color 140ms var(--ease);
+      transition: background 140ms var(--ease), border-color 140ms var(--ease), color 140ms var(--ease);
     }
 
     .file-item:hover { background: var(--bg-surface); }
     .file-item.is-active {
-      background: var(--accent-soft);
+      background: var(--bg-active);
+      border-color: #2E4542;
+      border-left: 2px solid var(--accent);
     }
 
     .file-name {
       font-family: var(--font-mono);
-      font-size: 12.25px;
+      font-size: 12px;
       font-weight: 500;
-      color: var(--ink-primary);
+      color: var(--ink-secondary);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    .file-item.is-active .file-name { color: #7ed0f6; }
+    .file-item.is-active .file-name { color: var(--ink-primary); }
 
     .file-desc {
-      font-size: 11.5px;
+      font-size: 11px;
       color: var(--ink-muted);
       white-space: nowrap;
       overflow: hidden;
@@ -384,9 +398,9 @@
     }
     .tool-btn.is-active {
       background: var(--bg-active);
-      color: #f4f6fa;
+      color: var(--ink-primary);
     }
-    .tool-btn:disabled { opacity: 0.5; cursor: wait; }
+    .tool-btn:disabled { opacity: 0.55; cursor: wait; }
 
     .tool-ext {
       font-family: var(--font-mono);
@@ -419,7 +433,7 @@
     /* ── Split Workspace ── */
     .workspace {
       display: grid;
-      grid-template-columns: minmax(0, 1.14fr) minmax(0, 0.86fr);
+      grid-template-columns: minmax(0, 1.24fr) minmax(0, 0.76fr);
       min-height: 0;
       min-width: 0;
     }
@@ -542,7 +556,7 @@
     }
     .state-label.is-ok { color: var(--ok); }
     .state-label.is-err { color: var(--err); }
-    .state-label.is-run { color: var(--accent); }
+    .state-label.is-run { color: var(--ink-secondary); }
 
     /* ── Syntax-Highlighted Code Editor ── */
     .editor-shell {
@@ -552,23 +566,6 @@
       background: var(--bg-editor);
       position: relative;
       overflow: hidden;
-    }
-
-    .gutter {
-      width: 46px;
-      flex-shrink: 0;
-      padding: 16px 10px 24px 0;
-      background: #0c0f15;
-      border-right: 1px solid rgba(255, 255, 255, 0.05);
-      font-family: var(--font-mono);
-      font-size: 12.5px;
-      line-height: 1.65;
-      color: var(--ink-faint);
-      text-align: right;
-      user-select: none;
-      overflow: hidden;
-      font-variant-numeric: tabular-nums;
-      white-space: pre;
     }
 
     .code-stage {
@@ -586,10 +583,10 @@
       width: 100%;
       height: 100%;
       margin: 0;
-      padding: 16px 18px 40px 14px;
+      padding: 14px 16px 40px 12px;
       font-family: var(--font-mono);
-      font-size: 12.5px;
-      line-height: 1.65;
+      font-size: 12px;
+      line-height: 20px;
       letter-spacing: 0;
       tab-size: 4;
       white-space: pre;
@@ -602,7 +599,7 @@
 
     .code-layer {
       pointer-events: none;
-      color: #d7dee8;
+      color: #DDDCD3;
     }
 
     .code-input {
@@ -614,7 +611,7 @@
     }
 
     .code-input::selection {
-      background: rgba(56, 163, 216, 0.28);
+      background: rgba(58, 169, 159, 0.28);
     }
 
     /* Syntax tokens */
@@ -658,7 +655,7 @@
       display: none;
       grid-template-columns: repeat(4, minmax(0, 1fr));
       border-bottom: 1px solid var(--line);
-      background: #0e1219;
+      background: #141311;
       flex-shrink: 0;
     }
     .metrics-strip.is-visible { display: grid; }
@@ -707,23 +704,27 @@
 
     .gutter-num {
       padding-right: 10px;
-      height: 20.625px;
-      line-height: 20.625px;
+      height: 20px;
+      line-height: 20px;
+    }
+    .gutter-num.is-active {
+      color: var(--ink-secondary);
+      background: #1B1A17;
     }
     .gutter-num.is-err {
       color: var(--err);
-      background: rgba(248, 113, 113, 0.14);
+      background: rgba(209, 77, 65, 0.16);
     }
 
     .gutter {
-      width: 46px;
+      width: 44px;
       flex-shrink: 0;
-      padding: 16px 0 24px 0;
-      background: #0c0f15;
-      border-right: 1px solid rgba(255, 255, 255, 0.05);
+      padding: 14px 0 40px 0;
+      background: #141311;
+      border-right: 1px solid var(--line);
       font-family: var(--font-mono);
-      font-size: 12.5px;
-      line-height: 20.625px;
+      font-size: 12px;
+      line-height: 20px;
       color: var(--ink-faint);
       text-align: right;
       user-select: none;
@@ -735,12 +736,12 @@
       flex: 1;
       min-height: 0;
       overflow: auto;
-      padding: 18px 20px 28px;
+      padding: 16px 18px 28px;
       font-family: var(--font-mono);
-      font-size: 12.5px;
+      font-size: 12px;
       line-height: 1.65;
       font-variant-numeric: tabular-nums;
-      color: #ced6e2;
+      color: var(--ink-secondary);
       white-space: pre;
     }
 
@@ -752,8 +753,8 @@
 
     /* Ariadne-style flat diagnostic blocks */
     .diag-notice {
-      padding: 12px 18px;
-      background: rgba(56, 163, 216, 0.07);
+      padding: 12px 16px;
+      background: #171614;
       border-bottom: 1px solid var(--line);
       font-size: 12.5px;
       color: var(--ink-secondary);
@@ -764,11 +765,32 @@
       flex-wrap: wrap;
     }
 
+    .diag-notice-actions {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .diag-fix-btn {
+      background: var(--accent-run-bg);
+      border: 1px solid var(--accent-run-border);
+      border-radius: 5px;
+      color: var(--accent-ink);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      padding: 4px 10px;
+      white-space: nowrap;
+      transition: background 140ms var(--ease);
+    }
+    .diag-fix-btn:hover { background: var(--accent-hover); }
+
     .diag-link-btn {
       background: transparent;
       border: none;
-      color: #6cc4ea;
-      font-size: 12.5px;
+      color: var(--tok-fn);
+      font-size: 12.25px;
       font-weight: 500;
       cursor: pointer;
       padding: 0;
@@ -776,7 +798,7 @@
       text-underline-offset: 2px;
       white-space: nowrap;
     }
-    .diag-link-btn:hover { color: #9ad8f4; }
+    .diag-link-btn:hover { color: #83cfc6; }
 
     .diag-card {
       padding: 16px 18px;
@@ -791,7 +813,7 @@
       align-items: baseline;
       gap: 8px;
       flex-wrap: wrap;
-      font-size: 13.5px;
+      font-size: 13px;
       line-height: 1.45;
     }
 
@@ -821,10 +843,10 @@
       align-self: flex-start;
       transition: color 140ms var(--ease);
     }
-    .diag-loc:hover { color: #6cc4ea; text-decoration: underline; text-underline-offset: 2px; }
+    .diag-loc:hover { color: var(--tok-fn); text-decoration: underline; text-underline-offset: 2px; }
 
     .diag-frame {
-      background: #090c11;
+      background: #171614;
       border: 1px solid var(--line);
       border-radius: var(--radius-sm);
       padding: 10px 12px;
@@ -836,12 +858,37 @@
       font-variant-numeric: tabular-nums;
     }
 
-    .diag-src-line { color: #dde3ed; }
+    .diag-src-line { color: var(--ink-primary); }
     .diag-gutter { color: var(--ink-faint); user-select: none; }
     .diag-caret-primary { color: var(--err); font-weight: 600; }
-    .diag-caret-secondary { color: #6cc4ea; }
-    .diag-msg-primary { color: #fca5a5; }
-    .diag-msg-secondary { color: #93c5fd; }
+    .diag-caret-secondary { color: var(--tok-fn); }
+    .diag-msg-primary { color: #E48C84; }
+    .diag-msg-secondary { color: #8ABEB7; }
+
+    .diag-notes {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding-top: 2px;
+    }
+    .diag-note {
+      display: flex;
+      align-items: baseline;
+      gap: 7px;
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--ink-secondary);
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+    .diag-note.is-primary { color: #E48C84; }
+    .diag-note.is-secondary { color: #8ABEB7; }
+    .diag-note-mark {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
 
     .diag-help {
       font-size: 12.25px;
@@ -849,8 +896,110 @@
       line-height: 1.5;
     }
     .diag-help strong {
-      color: #6cc4ea;
+      color: var(--tok-fn);
       font-weight: 600;
+    }
+
+    /* Structured Test Suite & Replay Summary Panels */
+    .report-panel {
+      display: flex;
+      flex-direction: column;
+    }
+    .report-head {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--line);
+      background: #141311;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .report-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+    .report-meta {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .report-stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      border-bottom: 1px solid var(--line);
+    }
+    .report-stat {
+      padding: 11px 16px;
+      border-right: 1px solid var(--line);
+    }
+    .report-stat:last-child { border-right: none; }
+    .report-stat-label {
+      font-size: 11px;
+      color: var(--ink-muted);
+      margin-bottom: 2px;
+    }
+    .report-stat-val {
+      font-family: var(--font-mono);
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--ink-primary);
+      font-variant-numeric: tabular-nums;
+    }
+    .report-section-title {
+      padding: 10px 18px 6px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+    }
+    .report-row {
+      padding: 10px 18px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+    .report-row-name {
+      color: var(--ink-primary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .report-row-sub {
+      color: var(--ink-muted);
+      font-size: 11.5px;
+      white-space: nowrap;
+    }
+    .report-tag-pass {
+      color: var(--ok);
+      font-weight: 600;
+      margin-right: 8px;
+    }
+    .report-tag-fail {
+      color: var(--err);
+      font-weight: 600;
+      margin-right: 8px;
+    }
+    .report-kv {
+      padding: 10px 18px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+    }
+    .report-kv-label { color: var(--ink-muted); }
+    .report-kv-val {
+      color: var(--ink-primary);
+      word-break: break-all;
     }
 
     /* Styled semantic output lines */
@@ -879,7 +1028,7 @@
       display: none;
       flex-shrink: 0;
       border-top: 1px solid var(--line);
-      background: #0d1017;
+      background: #141311;
       padding: 14px 18px 16px;
     }
     .chart-tray.is-visible { display: block; }
@@ -925,7 +1074,7 @@
       position: relative;
       width: 100%;
       height: 185px;
-      background: #0a0d13;
+      background: #171614;
       border: 1px solid var(--line);
       border-radius: var(--radius-sm);
       overflow: hidden;
@@ -947,7 +1096,7 @@
       top: 10px;
       right: 12px;
       padding: 6px 10px;
-      background: rgba(16, 20, 27, 0.92);
+      background: rgba(20, 19, 17, 0.94);
       border: 1px solid var(--line-strong);
       border-radius: 4px;
       font-family: var(--font-mono);
@@ -969,14 +1118,55 @@
       flex: 1;
     }
 
+    .live-readout {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      border: 1px solid var(--line);
+      border-bottom: none;
+      border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+      background: #141311;
+      flex-shrink: 0;
+    }
+
+    .live-cell {
+      padding: 7px 10px;
+      border-right: 1px solid var(--line);
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+    .live-cell:last-child { border-right: none; }
+
+    .live-k {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .live-v {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-primary);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
     .sim-viewport-frame {
       position: relative;
       width: 100%;
-      height: 270px;
+      height: 292px;
       flex-shrink: 0;
-      background: radial-gradient(circle at 50% 10%, #121826 0%, #090c12 72%);
+      background: radial-gradient(circle at 50% 18%, #1C1B18 0%, #100F0D 80%);
       border: 1px solid var(--line-strong);
-      border-radius: var(--radius-sm);
+      border-radius: 0 0 var(--radius-sm) var(--radius-sm);
       overflow: hidden;
     }
 
@@ -989,7 +1179,7 @@
     .playback-bar {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       padding: 8px 12px;
       background: var(--bg-chrome);
       border: 1px solid var(--line);
@@ -997,6 +1187,107 @@
       flex-shrink: 0;
       flex-wrap: wrap;
     }
+
+    .pb-scrub-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 120px;
+      display: flex;
+      align-items: center;
+      height: 22px;
+    }
+
+    .pb-event-track {
+      position: absolute;
+      left: 6px;
+      right: 6px;
+      top: 0;
+      bottom: 0;
+      pointer-events: none;
+    }
+
+    .pb-event-mark {
+      position: absolute;
+      top: 2px;
+      width: 2px;
+      height: 18px;
+      transform: translateX(-50%);
+      border-radius: 1px;
+      opacity: 0.9;
+    }
+
+    .pb-presets {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+
+    .pb-presets-label {
+      font-size: 11px;
+      color: var(--ink-muted);
+      margin-right: 2px;
+    }
+
+    .pb-preset-btn {
+      height: 24px;
+      padding: 0 8px;
+      background: var(--bg-canvas);
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-secondary);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: border-color 140ms var(--ease), color 140ms var(--ease), background 140ms var(--ease);
+    }
+    .pb-preset-btn:hover {
+      border-color: var(--line-strong);
+      color: var(--ink-primary);
+      background: var(--bg-surface);
+    }
+    .pb-preset-btn.is-active {
+      border-color: var(--accent);
+      color: var(--tok-fn);
+      background: var(--bg-active);
+    }
+
+    .physics-caption {
+      padding: 9px 12px;
+      background: #141311;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      line-height: 1.5;
+      color: var(--ink-muted);
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .physics-caption strong { color: var(--ink-secondary); font-weight: 500; }
+
+    .rail-credit {
+      margin-top: auto;
+      padding: 12px 14px 16px;
+      border-top: 1px solid var(--line);
+      font-size: 11px;
+      line-height: 1.45;
+      color: var(--ink-faint);
+    }
+    .rail-credit strong {
+      display: block;
+      color: var(--ink-muted);
+      font-weight: 500;
+    }
+    .rail-credit a {
+      color: var(--ink-faint);
+      text-decoration: none;
+    }
+    .rail-credit a:hover { color: var(--tok-fn); }
 
     .pb-btn {
       height: 28px;
@@ -1014,8 +1305,8 @@
       gap: 5px;
       transition: background 140ms var(--ease), border-color 140ms var(--ease);
     }
-    .pb-btn:hover { background: var(--bg-surface-hover); border-color: rgba(56, 163, 216, 0.5); }
-    .pb-btn.is-playing { border-color: var(--accent); color: #7ed0f6; }
+    .pb-btn:hover { background: var(--bg-surface-hover); border-color: var(--accent-run-border); }
+    .pb-btn.is-playing { border-color: var(--accent); color: var(--tok-fn); }
 
     .pb-scrub {
       flex: 1;
@@ -1061,7 +1352,7 @@
       width: 100%;
       height: 195px;
       flex-shrink: 0;
-      background: #0a0d13;
+      background: #171614;
       border: 1px solid var(--line);
       border-radius: var(--radius-sm);
       overflow: hidden;
@@ -1096,7 +1387,7 @@
       grid-template-columns: repeat(4, minmax(0, 1fr));
       border: 1px solid var(--line);
       border-radius: var(--radius-sm);
-      background: #0e1219;
+      background: #141311;
       flex-shrink: 0;
     }
     .traj-stats .metric-cell { padding: 10px 14px; }
@@ -1156,6 +1447,8 @@
   <div class="mobile-bar">
     <select id="mobileFileSelect" class="mobile-select" aria-label="Select example file">
       <option value="rocket_6dof.aero">rocket_6dof.aero</option>
+      <option value="gravity_turn_ascent.aero">gravity_turn_ascent.aero</option>
+      <option value="satellite_orbit_2d.aero">satellite_orbit_2d.aero</option>
       <option value="quadcopter_pid.aero">quadcopter_pid.aero</option>
       <option value="reference_body.aero">reference_body.aero</option>
       <option value="invalid_physics.aero">invalid_physics.aero</option>
@@ -1175,6 +1468,14 @@
           <button type="button" class="file-item is-active" data-file="rocket_6dof.aero">
             <span class="file-name">rocket_6dof.aero</span>
             <span class="file-desc">6-DoF ascent and drag</span>
+          </button>
+          <button type="button" class="file-item" data-file="gravity_turn_ascent.aero">
+            <span class="file-name">gravity_turn_ascent.aero</span>
+            <span class="file-desc">Burn → MECO → apogee</span>
+          </button>
+          <button type="button" class="file-item" data-file="satellite_orbit_2d.aero">
+            <span class="file-name">satellite_orbit_2d.aero</span>
+            <span class="file-desc">2D Keplerian LEO orbit</span>
           </button>
           <button type="button" class="file-item" data-file="quadcopter_pid.aero">
             <span class="file-name">quadcopter_pid.aero</span>
@@ -1205,7 +1506,7 @@
           <div class="param-row">
             <label class="field">
               <span class="field-label">Ticks</span>
-              <input class="num-input" type="number" id="ticksInput" value="1000" min="1" max="50000">
+              <input class="num-input" type="number" id="ticksInput" value="3000" min="1" max="100000">
             </label>
             <label class="field">
               <span class="field-label">Entities</span>
@@ -1245,6 +1546,10 @@
           </button>
         </div>
       </section>
+      <div class="rail-credit">
+        <strong>Md Shabbir Mia</strong>
+        <a href="mailto:shabbirmia520@gmail.com">shabbirmia520@gmail.com</a>
+      </div>
     </aside>
 
     <main class="workspace">
@@ -1323,8 +1628,8 @@
               <div class="chart-head">
                 <span class="chart-title">Entity 0 vertical trajectory</span>
                 <div class="chart-legend">
-                  <span class="legend-item"><span class="legend-swatch" style="background:#38a3d8"></span>Position (m)</span>
-                  <span class="legend-item"><span class="legend-swatch" style="background:#34d399"></span>Velocity (m/s)</span>
+                  <span class="legend-item"><span class="legend-swatch" style="background:#5FB3A8"></span>Position (m)</span>
+                  <span class="legend-item"><span class="legend-swatch" style="background:#9CAF6E"></span>Velocity (m/s)</span>
                 </div>
               </div>
               <div class="canvas-frame">
@@ -1344,11 +1649,18 @@
               <div class="chart-head" style="margin-bottom:0">
                 <span class="chart-title" id="trajTitle">Entity 0 flight viewport</span>
                 <div class="chart-legend" id="trajLegend">
-                  <span class="legend-item"><span class="legend-swatch" style="background:#38a3d8"></span>Position Y (m)</span>
-                  <span class="legend-item"><span class="legend-swatch" style="background:#34d399"></span>Velocity Vy (m/s)</span>
+                  <span class="legend-item"><span class="legend-swatch" style="background:#5FB3A8"></span>Position Y (m)</span>
+                  <span class="legend-item"><span class="legend-swatch" style="background:#9CAF6E"></span>Velocity Vy (m/s)</span>
                 </div>
               </div>
 
+              <div class="live-readout" id="liveReadout" aria-live="off">
+                <div class="live-cell"><span class="live-k" id="lrK0">PHASE</span><span class="live-v" id="lrV0" style="color:#5FB3A8">—</span></div>
+                <div class="live-cell"><span class="live-k" id="lrK1">ALTITUDE</span><span class="live-v" id="lrV1">—</span></div>
+                <div class="live-cell"><span class="live-k" id="lrK2">SPEED</span><span class="live-v" id="lrV2" style="color:#9CAF6E">—</span></div>
+                <div class="live-cell"><span class="live-k" id="lrK3">RANGE</span><span class="live-v" id="lrV3" style="color:#DAB03A">—</span></div>
+                <div class="live-cell"><span class="live-k" id="lrK4">MASS</span><span class="live-v" id="lrV4">—</span></div>
+              </div>
               <div class="sim-viewport-frame">
                 <canvas id="flightCanvas" class="flight-canvas"></canvas>
               </div>
@@ -1356,32 +1668,50 @@
               <div class="playback-bar">
                 <button type="button" class="pb-btn is-playing" id="playPauseBtn">Pause</button>
                 <button type="button" class="pb-btn" id="resetAnimBtn">Reset</button>
-                <input type="range" class="pb-scrub" id="simScrubber" min="0" max="100" value="0" aria-label="Simulation timeline scrubber">
+                <div class="pb-scrub-wrap">
+                  <input type="range" class="pb-scrub" id="simScrubber" min="0" max="1000" value="0" aria-label="Simulation timeline scrubber">
+                  <div class="pb-event-track" id="pbEventTrack"></div>
+                </div>
                 <span class="pb-time" id="pbTime">0.00 / 0.00 s</span>
+                <button type="button" class="pb-preset-btn is-active" id="toggleVectors" title="Toggle velocity and acceleration vectors">Vectors</button>
                 <div class="pb-speeds" role="group" aria-label="Playback speed">
                   <button type="button" class="pb-spd" data-spd="0.5">0.5×</button>
                   <button type="button" class="pb-spd is-active" data-spd="1">1×</button>
                   <button type="button" class="pb-spd" data-spd="2">2×</button>
+                  <button type="button" class="pb-spd" data-spd="4">4×</button>
                 </div>
+              </div>
+
+              <div class="pb-presets" id="durationPresets">
+                <span class="pb-presets-label">Mission span:</span>
+                <button type="button" class="pb-preset-btn" data-preset="10">10 s</button>
+                <button type="button" class="pb-preset-btn" data-preset="30">30 s</button>
+                <button type="button" class="pb-preset-btn" data-preset="60">60 s</button>
+                <button type="button" class="pb-preset-btn" data-preset="120">120 s</button>
+                <button type="button" class="pb-preset-btn" data-preset="orbit">1× Orbit</button>
               </div>
 
               <div class="traj-stats" id="trajStats">
                 <div class="metric-cell">
-                  <div class="metric-label">Peak altitude</div>
+                  <div class="metric-label" id="tFirstLabel">Peak altitude</div>
                   <div class="metric-value" id="tPeakAlt">—</div>
                 </div>
                 <div class="metric-cell">
-                  <div class="metric-label">Final altitude</div>
+                  <div class="metric-label" id="tSecondLabel">Final altitude</div>
                   <div class="metric-value" id="tFinalAlt">—</div>
                 </div>
                 <div class="metric-cell">
-                  <div class="metric-label">Peak speed</div>
+                  <div class="metric-label" id="tThirdLabel">Peak speed</div>
                   <div class="metric-value" id="tPeakSpeed">—</div>
                 </div>
                 <div class="metric-cell">
                   <div class="metric-label" id="tFourthLabel">Duration</div>
                   <div class="metric-value" id="tDuration">—</div>
                 </div>
+              </div>
+
+              <div class="physics-caption" id="physicsCaption">
+                <span><strong>Model:</strong> —</span>
               </div>
 
               <div class="traj-chart-frame">
@@ -1561,11 +1891,14 @@
     }
 
     let errorLines = new Set();
+    let activeLine = 1;
 
     function renderGutter(count) {
       const html = new Array(count);
       for (let i = 1; i <= count; i++) {
-        const cls = errorLines.has(i) ? "gutter-num is-err" : "gutter-num";
+        let cls = "gutter-num";
+        if (errorLines.has(i)) cls += " is-err";
+        else if (i === activeLine) cls += " is-active";
         html[i - 1] = `<div class="${cls}">${i}</div>`;
       }
       gutter.innerHTML = html.join("");
@@ -1579,18 +1912,43 @@
       offset += Math.max(0, Math.min(rows[targetLine - 1].length, col - 1));
       editor.focus();
       editor.setSelectionRange(offset, offset);
-      const lineHeight = 20.625;
+      const lineHeight = 20;
       editor.scrollTop = Math.max(0, (targetLine - 4) * lineHeight);
       syncScroll();
       updateCursorPos();
     }
+
+    const FIXED_PHYSICS_EXAMPLE = [
+      "// Fixed version of invalid_physics.aero",
+      "// Resolves all 5 physical & deterministic compiler diagnostics:",
+      "// E0202: Match SI dimensions (m + m)",
+      "// E0210: Even dimension inside sqrt (m^2 -> m)",
+      "// E0301: Write updated state to next.pos (keep prev immutable)",
+      "// E0303: Avoid heap allocation inside deterministic kernel",
+      "// E0305: Replace unbounded while loop with deterministic update",
+      "",
+      "state BadBody {",
+      "    pos: Vec3<m>;",
+      "    vel: Vec3<m/s>;",
+      "}",
+      "",
+      "let valid_unit_add = 10.0 m + 5.0 m;",
+      "let valid_even_sqrt = sqrt(10.0 m * 10.0 m);",
+      "",
+      "system FaultyKernel(dt: s) {",
+      "    step(prev: BadBody) -> next: BadBody {",
+      "        next.pos = prev.pos + prev.vel * dt;",
+      "        next.vel = prev.vel;",
+      "    }",
+      "}",
+    ].join("\n");
 
     function renderDiagnosticsHtml(diags, filename) {
       const isFixture = filename === "invalid_physics.aero";
       const count = diags.filter((d) => d.severity === "error").length;
       let html = "";
       if (isFixture && count > 0) {
-        html += `<div class="diag-notice"><span>Showing ${count} intentional compile-fail diagnostics for this test fixture.</span><button type="button" class="diag-link-btn" data-jump-file="rocket_6dof.aero">Open rocket_6dof.aero</button></div>`;
+        html += `<div class="diag-notice"><span>Showing ${count} intentional compile-fail diagnostics for this test fixture.</span><div class="diag-notice-actions"><button type="button" class="diag-fix-btn" data-fix-fixture="true">Fix All ${count} Errors</button><button type="button" class="diag-link-btn" data-jump-file="rocket_6dof.aero">Open rocket_6dof.aero</button></div></div>`;
       }
       for (const d of diags) {
         const cardCls = d.severity === "warning" ? "diag-card is-warn" : "diag-card";
@@ -1598,22 +1956,43 @@
         html += `<div class="diag-head"><span class="diag-code">[${escapeHtml(d.code)}]</span><span class="diag-title">${escapeHtml(d.title)}</span></div>`;
         html += `<button type="button" class="diag-loc" data-line="${d.line}" data-col="${d.col}">${escapeHtml(d.filename)}:${d.line}:${d.col}</button>`;
         if (d.labels && d.labels.length > 0) {
+          // Dedent common leading spaces so narrow panes stay clean and unclipped
+          const minIndent = Math.min(
+            ...d.labels.map((lbl) => {
+              const m = (lbl.lineText || "").match(/^ */);
+              return m ? m[0].length : 0;
+            }),
+          );
           let frame = "";
           let lastLine = -1;
+          const notes = [];
           for (const lbl of d.labels) {
-            const lineNo = String(lbl.line).padStart(3, " ");
+            const lineNo = String(lbl.line).padStart(2, " ");
+            const srcTrim = (lbl.lineText || "").slice(minIndent);
             if (lbl.line !== lastLine) {
-              frame += `<span class="diag-gutter">${lineNo} | </span><span class="diag-src-line">${escapeHtml(lbl.lineText)}</span>\n`;
+              frame += `<span class="diag-gutter">${lineNo} | </span><span class="diag-src-line">${escapeHtml(srcTrim)}</span>\n`;
               lastLine = lbl.line;
             }
-            const pad = " ".repeat(Math.max(0, lbl.col - 1));
+            const adjCol = Math.max(1, lbl.col - minIndent);
+            const pad = " ".repeat(Math.max(0, adjCol - 1));
             const markChar = lbl.isPrimary ? "^" : "-";
             const mark = markChar.repeat(Math.max(1, lbl.width));
             const cCls = lbl.isPrimary ? "diag-caret-primary" : "diag-caret-secondary";
-            const mCls = lbl.isPrimary ? "diag-msg-primary" : "diag-msg-secondary";
-            frame += `<span class="diag-gutter">    | </span>${pad}<span class="${cCls}">${mark}</span> <span class="${mCls}">${escapeHtml(lbl.message)}</span>\n`;
+            const gutterPad = " ".repeat(lineNo.length);
+            frame += `<span class="diag-gutter">${gutterPad} | </span>${pad}<span class="${cCls}">${mark}</span>\n`;
+            if (lbl.message) {
+              notes.push({ isPrimary: lbl.isPrimary, mark: markChar.repeat(2), message: lbl.message });
+            }
           }
           html += `<div class="diag-frame">${frame.trimEnd()}</div>`;
+          if (notes.length > 0) {
+            html += `<div class="diag-notes">`;
+            for (const n of notes) {
+              const cls = n.isPrimary ? "diag-note is-primary" : "diag-note is-secondary";
+              html += `<div class="${cls}"><span class="diag-note-mark">${n.mark}</span><span>${escapeHtml(n.message)}</span></div>`;
+            }
+            html += `</div>`;
+          }
         }
         if (d.help) {
           html += `<div class="diag-help"><strong>Help:</strong> ${escapeHtml(d.help)}</div>`;
@@ -1641,7 +2020,12 @@
       const pos = editor.selectionStart || 0;
       const before = editor.value.slice(0, pos);
       const parts = before.split("\n");
-      cursorStatus.textContent = `Line ${parts.length}, Col ${parts[parts.length - 1].length + 1}`;
+      const nextLine = parts.length;
+      if (nextLine !== activeLine) {
+        activeLine = nextLine;
+        renderGutter(editor.value.split("\n").length);
+      }
+      cursorStatus.textContent = `Line ${nextLine}, Col ${parts[parts.length - 1].length + 1}`;
     }
 
     editor.addEventListener("input", () => {
@@ -1724,50 +2108,132 @@
       });
     }
 
-    // Example file loading
+    let loadSeq = 0;
+    let execSeq = 0;
+    let loadAbort = null;
+    let execAbort = null;
+
+    function renderTestSummaryHtml(filename, s) {
+      let html = `<div class="report-panel">`;
+      html += `<div class="report-head"><span class="report-title">Test Suite — ${escapeHtml(filename)}</span><span class="report-meta">${s.passed} passed · ${s.failed} failed · ${s.durationMs} ms</span></div>`;
+      html += `<div class="report-stats">`;
+      html += `<div class="report-stat"><div class="report-stat-label">Unit Aliases</div><div class="report-stat-val">${s.unitsChecked}</div></div>`;
+      html += `<div class="report-stat"><div class="report-stat-label">States</div><div class="report-stat-val">${s.statesChecked}</div></div>`;
+      html += `<div class="report-stat"><div class="report-stat-label">Systems</div><div class="report-stat-val">${s.systemsChecked}</div></div>`;
+      html += `</div>`;
+      html += `<div class="report-section-title">Test Cases</div>`;
+      if (s.cases.length === 0) {
+        html += `<div class="report-row"><span class="report-row-sub">No inline test blocks declared in this file. Type & unit checks passed.</span></div>`;
+      } else {
+        for (const c of s.cases) {
+          const tag = c.passed
+            ? `<span class="report-tag-pass">[PASS]</span>`
+            : `<span class="report-tag-fail">[FAIL]</span>`;
+          html += `<div class="report-row"><span class="report-row-name">${tag}${escapeHtml(c.name)}</span><span class="report-row-sub">${c.passed ? "verified" : escapeHtml(c.message || "failed")}</span></div>`;
+        }
+      }
+      if (s.soaSummary.length > 0) {
+        html += `<div class="report-section-title">SoA Memory Layouts</div>`;
+        for (const line of s.soaSummary) {
+          html += `<div class="report-row"><span class="report-row-name">${escapeHtml(line)}</span><span class="report-row-sub">64B aligned</span></div>`;
+        }
+      }
+      html += `</div>`;
+      return html;
+    }
+
+    function renderReplaySummaryHtml(filename, r) {
+      let html = `<div class="report-panel">`;
+      html += `<div class="report-head"><span class="report-title">Deterministic Replay — ${escapeHtml(filename)}</span><span class="report-meta">${r.match ? "Bit-exact match" : "Mismatch"} · ${r.durationMs} ms</span></div>`;
+      html += `<div class="report-stats">`;
+      html += `<div class="report-stat"><div class="report-stat-label">Checkpoints</div><div class="report-stat-val">${r.checkpoints}</div></div>`;
+      html += `<div class="report-stat"><div class="report-stat-label">Rollback Tick</div><div class="report-stat-val">${r.rollbackTick} → ${r.ticks}</div></div>`;
+      html += `<div class="report-stat"><div class="report-stat-label">Snapshot Size</div><div class="report-stat-val">${r.sizeBytes.toLocaleString()} B</div></div>`;
+      html += `</div>`;
+      html += `<div class="report-section-title">SHA-256 Verification (${r.entities} entities)</div>`;
+      html += `<div class="report-kv"><span class="report-kv-label">Final checkpoint hash</span><span class="report-kv-val">${escapeHtml(r.finalHash)}</span></div>`;
+      html += `<div class="report-kv"><span class="report-kv-label">Rolled-back replay hash</span><span class="report-kv-val">${escapeHtml(r.rollbackHash)}</span></div>`;
+      html += `<div class="report-row"><span class="report-row-name">${r.match ? '<span class="report-tag-pass">[PASS]</span>' : '<span class="report-tag-fail">[FAIL]</span>'}Determinism invariant</span><span class="report-row-sub">${r.match ? "exact binary match" : "diverged"}</span></div>`;
+      html += `</div>`;
+      return html;
+    }
+
+    // Example file loading (sequence-guarded against fast clicking)
     async function loadExample(filename) {
+      const seq = ++loadSeq;
+      // Cancel any in-flight command for the previous file so stale results cannot leak across files
+      execSeq++;
+      if (loadAbort) loadAbort.abort();
+      if (execAbort) execAbort.abort();
+      loadAbort = new AbortController();
+
       currentFile = filename;
       fileLabel.textContent = filename;
       mobileFileSelect.value = filename;
       document.querySelectorAll(".file-item").forEach((item) => {
         item.classList.toggle("is-active", item.getAttribute("data-file") === filename);
       });
+      statusLabel.className = "state-label is-run";
+      statusLabel.textContent = "Loading…";
 
-      const res = await fetch("/api/example", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ filename }),
-      });
-      const data = await res.json();
-      if (data.success) {
-        errorLines = new Set();
-        editor.value = data.output;
-        editor.scrollTop = 0;
-        editor.scrollLeft = 0;
-        syncEditorVisuals();
-        syncScroll();
-        updateCursorPos();
-        stopPlayback();
-        lastHistory = null;
-        lastTelemetry = null;
-        chartTray.classList.remove("is-visible");
-        metricsStrip.classList.remove("is-visible");
-        trajEmpty.style.display = "flex";
-        trajFullWrap.style.display = "none";
+      try {
+        const res = await fetch("/api/example", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ filename }),
+          signal: loadAbort.signal,
+        });
+        const data = await res.json();
+        if (seq !== loadSeq) return false;
+        if (data.success) {
+          errorLines = new Set();
+          activeLine = 1;
+          editor.value = data.output;
+          editor.setSelectionRange(0, 0);
+          editor.scrollTop = 0;
+          editor.scrollLeft = 0;
+          syncEditorVisuals();
+          syncScroll();
+          updateCursorPos();
+          // Smart mission-profile defaults so Run Simulation shows the full physics story immediately
+          const defaults = {
+            "gravity_turn_ascent.aero": { ticks: 3600, dt: 0.04 },
+            "satellite_orbit_2d.aero": { ticks: 3600, dt: 2.0 },
+            "rocket_6dof.aero": { ticks: 3000, dt: 0.01 },
+            "reference_body.aero": { ticks: 2000, dt: 0.01 },
+            "quadcopter_pid.aero": { ticks: 1200, dt: 0.01 },
+          };
+          const d = defaults[filename];
+          if (d) {
+            document.getElementById("ticksInput").value = String(d.ticks);
+            document.getElementById("dtInput").value = String(d.dt);
+          }
+          stopPlayback();
+          lastHistory = null;
+          lastTelemetry = null;
+          chartTray.classList.remove("is-visible");
+          metricsStrip.classList.remove("is-visible");
+          trajEmpty.style.display = "flex";
+          trajFullWrap.style.display = "none";
+          return true;
+        }
+      } catch (err) {
+        if (err && err.name === "AbortError") return false;
       }
+      return false;
     }
 
     document.querySelectorAll(".file-item").forEach((btn) => {
       btn.addEventListener("click", async () => {
         const f = btn.getAttribute("data-file");
-        await loadExample(f);
-        await runAction("check");
+        const loaded = await loadExample(f);
+        if (loaded) await runAction("check");
       });
     });
 
     mobileFileSelect.addEventListener("change", async () => {
-      await loadExample(mobileFileSelect.value);
-      await runAction("check");
+      const loaded = await loadExample(mobileFileSelect.value);
+      if (loaded) await runAction("check");
     });
 
     const flightCanvas = document.getElementById("flightCanvas");
@@ -1775,15 +2241,43 @@
     const resetAnimBtn = document.getElementById("resetAnimBtn");
     const simScrubber = document.getElementById("simScrubber");
     const pbTimeEl = document.getElementById("pbTime");
+    const pbEventTrack = document.getElementById("pbEventTrack");
+    const toggleVectorsBtn = document.getElementById("toggleVectors");
 
     let lastTelemetry = null;
     let playbackProgress = 0; // 0..1
     let isPlaying = false;
     let playbackSpeed = 1;
+    let showVectors = true;
     let rafId = null;
     let lastFrameTs = 0;
     let visualClock = 0;
     const prefersReducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    toggleVectorsBtn.addEventListener("click", () => {
+      showVectors = !showVectors;
+      toggleVectorsBtn.classList.toggle("is-active", showVectors);
+      if (lastHistory && lastTelemetry) {
+        drawFlightViewport(lastHistory, lastTelemetry, playbackProgress);
+      }
+    });
+
+    document.querySelectorAll("[data-preset]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const p = btn.getAttribute("data-preset");
+        if (p === "orbit") {
+          document.getElementById("ticksInput").value = "3600";
+          document.getElementById("dtInput").value = "2";
+        } else {
+          const secs = Number(p) || 30;
+          const dt = secs >= 90 ? 0.04 : secs >= 45 ? 0.02 : 0.01;
+          document.getElementById("dtInput").value = String(dt);
+          document.getElementById("ticksInput").value = String(Math.round(secs / dt));
+        }
+        document.querySelectorAll("[data-preset]").forEach((b) => b.classList.toggle("is-active", b === btn));
+        await runAction("run");
+      });
+    });
 
     function stopPlayback() {
       isPlaying = false;
@@ -1793,6 +2287,17 @@
       }
       playPauseBtn.textContent = playbackProgress >= 0.999 ? "Replay" : "Play";
       playPauseBtn.classList.remove("is-playing");
+    }
+
+    function fmtDist(meters) {
+      if (Math.abs(meters) >= 10000) return `${(meters / 1000).toFixed(1)} km`;
+      if (Math.abs(meters) >= 1000) return `${(meters / 1000).toFixed(2)} km`;
+      return `${Math.round(meters)} m`;
+    }
+
+    function fmtAxisDist(meters) {
+      if (Math.abs(meters) >= 1000) return `${(meters / 1000).toFixed(1)}km`;
+      return `${Math.round(meters)}m`;
     }
 
     function sampleAt(history, progress) {
@@ -1812,36 +2317,129 @@
         posY: lerp(s0.posY, s1.posY),
         velX: s0.velX !== undefined ? lerp(s0.velX, s1.velX) : 0,
         velY: lerp(s0.velY, s1.velY),
+        accelX: s0.accelX !== undefined ? lerp(s0.accelX, s1.accelX) : 0,
+        accelY: s0.accelY !== undefined ? lerp(s0.accelY, s1.accelY) : 0,
         speed: lerp(s0.speed, s1.speed),
         pitchRad: s0.pitchRad !== undefined ? lerp(s0.pitchRad, s1.pitchRad) : 0,
         mass: s0.mass !== undefined ? lerp(s0.mass, s1.mass) : undefined,
         rotorSpeed: s0.rotorSpeed !== undefined ? lerp(s0.rotorSpeed, s1.rotorSpeed) : undefined,
+        dynamicPressurePa: s0.dynamicPressurePa !== undefined ? lerp(s0.dynamicPressurePa, s1.dynamicPressurePa) : undefined,
+        specificEnergy: s0.specificEnergy !== undefined ? lerp(s0.specificEnergy, s1.specificEnergy) : undefined,
+        phase: s0.phase || "FLIGHT",
       };
     }
 
-    function drawHudBox(ctx, x, y, rows) {
+    function setReadoutCell(idx, k, v, color) {
+      document.getElementById(`lrK${idx}`).textContent = k;
+      const el = document.getElementById(`lrV${idx}`);
+      el.textContent = v;
+      el.style.color = color || "#E6E4D9";
+    }
+
+    function updateLiveReadout(cur, telemetry) {
+      const kind = telemetry.modelKind || "body";
+      const phaseColor =
+        cur.phase === "POWERED BURN" || cur.phase === "POWERED CLIMB"
+          ? "#DA702C"
+          : cur.phase === "HOLDING" || cur.phase === "COAST ASCENT"
+            ? "#879A39"
+            : cur.phase === "TOUCHDOWN"
+              ? "#D14D41"
+              : "#5FB3A8";
+      setReadoutCell(0, "PHASE", cur.phase, phaseColor);
+      if (kind === "orbit") {
+        const re = telemetry.earthRadius || 6371000;
+        const r = Math.sqrt(cur.posX * cur.posX + cur.posY * cur.posY);
+        const altKm = (r - re) / 1000;
+        const eMJ = cur.specificEnergy !== undefined ? (cur.specificEnergy / 1e6).toFixed(2) + " MJ/kg" : "—";
+        setReadoutCell(1, "ALTITUDE", `${altKm.toFixed(1)} km`, "#83CFC6");
+        setReadoutCell(2, "ORB SPEED", `${(cur.speed / 1000).toFixed(2)} km/s`, "#9CAF6E");
+        setReadoutCell(3, "RADIUS", `${(r / 1000).toFixed(0)} km`, "#DAB03A");
+        setReadoutCell(4, "SPEC E", eMJ, "#E6E4D9");
+      } else if (kind === "rocket") {
+        const pitchDeg = ((cur.pitchRad || 0) * 180) / Math.PI;
+        setReadoutCell(1, "ALTITUDE", fmtDist(cur.posY), "#83CFC6");
+        setReadoutCell(2, "SPEED", `${cur.speed.toFixed(1)} m/s`, "#9CAF6E");
+        setReadoutCell(3, "PITCH", `${pitchDeg.toFixed(1)}°`, "#DAB03A");
+        if (cur.mass !== undefined) setReadoutCell(4, "MASS", `${cur.mass.toFixed(1)} kg`, "#E6E4D9");
+        else setReadoutCell(4, "MAX Q", `${((cur.dynamicPressurePa || 0) / 1000).toFixed(2)} kPa`, "#E6E4D9");
+      } else if (kind === "quadcopter") {
+        const target = telemetry.targetAlt !== undefined ? telemetry.targetAlt : 10.0;
+        const err = target - cur.posY;
+        setReadoutCell(1, "ALTITUDE", `${cur.posY.toFixed(2)} m`, "#83CFC6");
+        setReadoutCell(2, "ERROR", `${err >= 0 ? "+" : ""}${err.toFixed(2)} m`, "#DAB03A");
+        setReadoutCell(3, "VZ", `${cur.velY.toFixed(2)} m/s`, "#9CAF6E");
+        setReadoutCell(4, "ROTOR", cur.rotorSpeed !== undefined ? `${cur.rotorSpeed.toFixed(1)} rad/s` : "—", "#E6E4D9");
+      } else {
+        setReadoutCell(1, "POS X", fmtDist(cur.posX), "#E6E4D9");
+        setReadoutCell(2, "POS Y", fmtDist(cur.posY), "#83CFC6");
+        setReadoutCell(3, "SPEED", `${cur.speed.toFixed(1)} m/s`, "#9CAF6E");
+        setReadoutCell(4, "DYN Q", `${((cur.dynamicPressurePa || 0) / 1000).toFixed(2)} kPa`, "#DAB03A");
+      }
+    }
+
+    function drawEventDiamond(ctx, x, y, color, label, alignRight = false) {
       ctx.save();
-      ctx.font = '11px "JetBrains Mono", monospace';
-      const padX = 10, padY = 8, lineH = 16;
-      const maxW = Math.max(...rows.map((r) => ctx.measureText(r.label + " " + r.val).width)) + padX * 2 + 8;
-      const h = rows.length * lineH + padY * 2 - 2;
-      ctx.fillStyle = "rgba(10, 13, 19, 0.84)";
-      ctx.strokeStyle = "rgba(255, 255, 255, 0.1)";
-      ctx.lineWidth = 1;
+      ctx.fillStyle = color;
+      ctx.strokeStyle = "#100F0D";
+      ctx.lineWidth = 1.5;
       ctx.beginPath();
-      ctx.roundRect(x, y, maxW, h, 5);
+      ctx.moveTo(x, y - 5);
+      ctx.lineTo(x + 5, y);
+      ctx.lineTo(x, y + 5);
+      ctx.lineTo(x - 5, y);
+      ctx.closePath();
       ctx.fill();
       ctx.stroke();
 
-      rows.forEach((r, i) => {
-        const ry = y + padY + i * lineH + 10;
-        ctx.fillStyle = "#6e7b8e";
-        ctx.textAlign = "left";
-        ctx.fillText(r.label, x + padX, ry);
-        ctx.fillStyle = r.color || "#e8ecf2";
-        ctx.textAlign = "right";
-        ctx.fillText(r.val, x + maxW - padX, ry);
-      });
+      ctx.font = '600 9.5px "JetBrains Mono", monospace';
+      ctx.textAlign = alignRight ? "right" : "left";
+      ctx.fillStyle = color;
+      ctx.fillText(label, alignRight ? x - 8 : x + 8, y + 3);
+      ctx.restore();
+    }
+
+    function renderEventTrack(events, maxT) {
+      pbEventTrack.innerHTML = "";
+      if (!events || events.length === 0 || maxT <= 0) return;
+      for (const ev of events) {
+        const pct = Math.max(0, Math.min(100, (ev.t / maxT) * 100));
+        const color =
+          ev.kind === "MECO" ? "#DA702C"
+          : ev.kind === "IMPACT" ? "#D14D41"
+          : ev.kind === "APOAPSIS" || ev.kind === "APOGEE" ? "#DAB03A"
+          : "#5FB3A8";
+        const mark = document.createElement("span");
+        mark.className = "pb-event-mark";
+        mark.style.left = `${pct}%`;
+        mark.style.background = color;
+        mark.title = `${ev.label} @ t=${ev.t.toFixed(1)}s (${ev.detail})`;
+        pbEventTrack.appendChild(mark);
+      }
+    }
+
+    function drawArrow(ctx, x, y, dx, dy, color, len) {
+      const mag = Math.hypot(dx, dy);
+      if (mag < 1e-6) return;
+      const ux = dx / mag;
+      const uy = dy / mag;
+      const ax = x + ux * len;
+      const ay = y + uy * len;
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(ax, ay);
+      ctx.stroke();
+      const ang = Math.atan2(uy, ux);
+      ctx.beginPath();
+      ctx.moveTo(ax, ay);
+      ctx.lineTo(ax - Math.cos(ang - 0.5) * 6, ay - Math.sin(ang - 0.5) * 6);
+      ctx.lineTo(ax - Math.cos(ang + 0.5) * 6, ay - Math.sin(ang + 0.5) * 6);
+      ctx.closePath();
+      ctx.fill();
       ctx.restore();
     }
 
@@ -1849,7 +2447,7 @@
       ctx.save();
       ctx.beginPath();
       ctx.arc(cx, cy, r, 0, Math.PI * 2);
-      ctx.fillStyle = "#0a0e16";
+      ctx.fillStyle = "#131210";
       ctx.fill();
       ctx.save();
       ctx.clip();
@@ -1857,7 +2455,7 @@
       // Rotating horizon ball driven by real quaternion pitch angle
       ctx.translate(cx, cy);
       ctx.rotate(-pitchRad);
-      ctx.fillStyle = "rgba(56, 163, 216, 0.22)";
+      ctx.fillStyle = "rgba(95, 179, 168, 0.22)";
       ctx.fillRect(-r * 1.6, -r * 1.6, r * 3.2, r * 1.6);
       ctx.fillStyle = "rgba(120, 92, 62, 0.22)";
       ctx.fillRect(-r * 1.6, 0, r * 3.2, r * 1.6);
@@ -1881,7 +2479,7 @@
       ctx.restore();
 
       // Fixed aircraft reticle
-      ctx.strokeStyle = "#fbbf24";
+      ctx.strokeStyle = "#DAB03A";
       ctx.lineWidth = 1.6;
       ctx.beginPath();
       ctx.moveTo(cx - 10, cy);
@@ -1889,7 +2487,7 @@
       ctx.moveTo(cx + 3, cy);
       ctx.lineTo(cx + 10, cy);
       ctx.stroke();
-      ctx.fillStyle = "#fbbf24";
+      ctx.fillStyle = "#DAB03A";
       ctx.beginPath();
       ctx.arc(cx, cy, 1.5, 0, Math.PI * 2);
       ctx.fill();
@@ -1900,7 +2498,7 @@
       ctx.arc(cx, cy, r, 0, Math.PI * 2);
       ctx.stroke();
 
-      ctx.fillStyle = "#6e7b8e";
+      ctx.fillStyle = "#878580";
       ctx.font = '9.5px "JetBrains Mono", monospace';
       ctx.textAlign = "center";
       ctx.fillText("PITCH", cx, cy + r + 12);
@@ -1927,30 +2525,171 @@
       const maxT = Math.max(1e-6, history[history.length - 1].t);
       const kind = telemetry.modelKind || "body";
 
-      // Update scrubber + time readout
+      // Update scrubber + time readout + clean top readout strip (never overlaps canvas axes)
       simScrubber.value = String(Math.round(progress * 1000));
-      pbTimeEl.textContent = `${cur.t.toFixed(2)} / ${maxT.toFixed(2)} s`;
+      pbTimeEl.textContent = `${cur.t.toFixed(1)} / ${maxT.toFixed(1)} s`;
+      updateLiveReadout(cur, telemetry);
 
-      if (kind === "rocket" || kind === "body") {
+      if (kind === "orbit") {
+        const re = telemetry.earthRadius || 6371000;
+        const xs = history.map((p) => p.posX ?? 0);
+        const ys = history.map((p) => p.posY);
+        const maxExtent = Math.max(re * 1.15, ...xs.map(Math.abs), ...ys.map(Math.abs)) * 1.24;
+        const cx0 = w * 0.5;
+        const cy0 = h * 0.52;
+        const scale = Math.min(w * 0.44, h * 0.42) / maxExtent;
+        const toX = (vx) => cx0 + vx * scale;
+        const toY = (vy) => cy0 - vy * scale;
+
+        // Subtle starfield
+        ctx.fillStyle = "rgba(230,228,217,0.22)";
+        for (let i = 0; i < 36; i++) {
+          const sx = ((i * 197 + 23) % Math.floor(w - 16)) + 8;
+          const sy = ((i * 131 + 17) % Math.floor(h - 16)) + 8;
+          ctx.fillRect(sx, sy, i % 5 === 0 ? 1.8 : 1.2, i % 5 === 0 ? 1.8 : 1.2);
+        }
+
+        // Crosshair axes centered on Earth
+        ctx.strokeStyle = "rgba(255,255,255,0.05)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(16, cy0); ctx.lineTo(w - 16, cy0);
+        ctx.moveTo(cx0, 14); ctx.lineTo(cx0, h - 14);
+        ctx.stroke();
+
+        // Full orbital path (dashed)
+        ctx.save();
+        ctx.strokeStyle = "rgba(230,228,217,0.16)";
+        ctx.setLineDash([4, 4]);
+        ctx.lineWidth = 1.25;
+        ctx.beginPath();
+        history.forEach((p, idx) => {
+          const px = toX(p.posX ?? 0);
+          const py = toY(p.posY);
+          if (idx === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        });
+        ctx.stroke();
+        ctx.restore();
+
+        // Shaded Earth globe + atmospheric limb
+        const earthPx = Math.max(18, re * scale);
+        const atmoGrad = ctx.createRadialGradient(cx0, cy0, earthPx * 0.96, cx0, cy0, earthPx * 1.12);
+        atmoGrad.addColorStop(0, "rgba(95,179,168,0.34)");
+        atmoGrad.addColorStop(1, "rgba(95,179,168,0)");
+        ctx.fillStyle = atmoGrad;
+        ctx.beginPath();
+        ctx.arc(cx0, cy0, earthPx * 1.12, 0, Math.PI * 2);
+        ctx.fill();
+
+        const globeGrad = ctx.createRadialGradient(cx0 - earthPx * 0.3, cy0 - earthPx * 0.3, earthPx * 0.1, cx0, cy0, earthPx);
+        globeGrad.addColorStop(0, "#2D4C4A");
+        globeGrad.addColorStop(0.65, "#192625");
+        globeGrad.addColorStop(1, "#0F1413");
+        ctx.fillStyle = globeGrad;
+        ctx.beginPath();
+        ctx.arc(cx0, cy0, earthPx, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "rgba(95,179,168,0.55)";
+        ctx.lineWidth = 1.1;
+        ctx.stroke();
+
+        ctx.fillStyle = "#878580";
+        ctx.font = '9.5px "JetBrains Mono", monospace';
+        ctx.textAlign = "center";
+        ctx.fillText("EARTH", cx0, cy0 + 3);
+
+        // Live orbital arc
+        const sx = toX(cur.posX);
+        const sy = toY(cur.posY);
+        ctx.save();
+        ctx.strokeStyle = "rgba(95,179,168,0.28)";
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        for (let i = 0; i <= cur.idx; i++) {
+          const px = toX(history[i].posX ?? 0);
+          const py = toY(history[i].posY);
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.lineTo(sx, sy);
+        ctx.stroke();
+        ctx.strokeStyle = "#5FB3A8";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.restore();
+
+        // Real Apoapsis & Periapsis event markers
+        if (telemetry.events) {
+          for (const ev of telemetry.events) {
+            if (ev.kind === "APOAPSIS" || ev.kind === "PERIAPSIS") {
+              const ex = toX(ev.posX);
+              const ey = toY(ev.posY);
+              drawEventDiamond(
+                ctx,
+                ex,
+                ey,
+                ev.kind === "APOAPSIS" ? "#DAB03A" : "#5FB3A8",
+                `${ev.kind === "APOAPSIS" ? "APO" : "PERI"} ${ev.detail}`,
+                ex > w * 0.62,
+              );
+            }
+          }
+        }
+
+        // Radial radius line + velocity & gravity vectors
+        ctx.save();
+        ctx.strokeStyle = "rgba(218,176,58,0.22)";
+        ctx.setLineDash([2, 3]);
+        ctx.beginPath();
+        ctx.moveTo(cx0, cy0);
+        ctx.lineTo(sx, sy);
+        ctx.stroke();
+        ctx.restore();
+
+        if (showVectors) {
+          drawArrow(ctx, sx, sy, cur.velX, -cur.velY, "#9CAF6E", 34);
+          drawArrow(ctx, sx, sy, cx0 - sx, cy0 - sy, "#DA702C", 24);
+        }
+
+        // Spacecraft dot
+        ctx.fillStyle = "rgba(95,179,168,0.28)";
+        ctx.beginPath();
+        ctx.arc(sx, sy, 9, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#E6E4D9";
+        ctx.strokeStyle = "#5FB3A8";
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.arc(sx, sy, 4.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Subtle scale legend bottom-right
+        ctx.fillStyle = "#6C6A64";
+        ctx.font = '9.5px "JetBrains Mono", monospace';
+        ctx.textAlign = "right";
+        ctx.fillText(`R⊕ = 6,371 km · v: green · g: amber`, w - 12, h - 10);
+      } else if (kind === "rocket" || kind === "body") {
         const xs = history.map((p) => p.posX ?? 0);
         const ys = history.map((p) => p.posY);
         const minX = Math.min(0, ...xs);
         const maxX = Math.max(minX + 10, ...xs);
         const minY = Math.min(0, ...ys);
         const maxY = Math.max(minY + 10, ...ys);
-        const padX = 56, padR = 36, padT = 38, padB = 38;
+        const padX = 56, padR = kind === "rocket" ? 68 : 28, padT = 24, padB = 34;
         const pw = w - padX - padR;
         const ph = h - padT - padB;
-        const spanX = (maxX - minX) * 1.18;
-        const spanY = (maxY - minY) * 1.24;
+        const spanX = (maxX - minX) * 1.14;
+        const spanY = (maxY - minY) * 1.18;
         const scale = Math.min(pw / Math.max(1e-3, spanX), ph / Math.max(1e-3, spanY));
         const usedW = spanX * scale;
-        const originX = padX + (pw - usedW) / 2 + Math.abs(minX) * scale + usedW * 0.06;
+        const originX = padX + (pw - usedW) / 2 + Math.abs(minX) * scale + usedW * 0.05;
         const toX = (vx) => originX + vx * scale;
         const toY = (vy) => h - padB - (vy - minY) * scale;
 
-        // Coordinate grid
-        ctx.strokeStyle = "rgba(255,255,255,0.05)";
+        // Coordinate grid (completely unobstructed — no HUD box on top!)
+        ctx.strokeStyle = "rgba(255,255,255,0.055)";
         ctx.lineWidth = 1;
         ctx.font = '10px "JetBrains Mono", monospace';
         const yStepCount = 4;
@@ -1958,25 +2697,36 @@
           const val = minY + ((maxY - minY) * i) / yStepCount;
           const sy = Math.round(toY(val)) + 0.5;
           ctx.beginPath();
-          ctx.moveTo(padX - 6, sy);
-          ctx.lineTo(w - padR, sy);
+          ctx.moveTo(padX - 4, sy);
+          ctx.lineTo(w - padR + 8, sy);
           ctx.stroke();
-          ctx.fillStyle = "#5c677a";
+          ctx.fillStyle = "#878580";
           ctx.textAlign = "right";
-          ctx.fillText(`${Math.round(val)}m`, padX - 10, sy + 3);
+          ctx.fillText(fmtAxisDist(val), padX - 8, sy + 3.5);
         }
 
-        // Ground datum + downrange X-axis markers
+        // Ground datum + launch pad + atmospheric horizon haze
         const gy = toY(0);
         if (gy <= h - 8 && gy >= 10) {
-          ctx.strokeStyle = "rgba(148,163,184,0.34)";
+          const haze = ctx.createLinearGradient(0, gy - 42, 0, gy);
+          haze.addColorStop(0, "rgba(95,179,168,0)");
+          haze.addColorStop(1, "rgba(95,179,168,0.06)");
+          ctx.fillStyle = haze;
+          ctx.fillRect(padX - 4, gy - 42, w - padX - padR + 12, 42);
+
+          ctx.strokeStyle = "rgba(135,133,128,0.42)";
           ctx.lineWidth = 1.25;
           ctx.beginPath();
-          ctx.moveTo(padX - 8, gy);
-          ctx.lineTo(w - padR, gy);
+          ctx.moveTo(padX - 4, gy);
+          ctx.lineTo(w - padR + 8, gy);
           ctx.stroke();
 
-          ctx.fillStyle = "#5c677a";
+          // Launch pad datum tick
+          const lpX = toX(history[0].posX ?? 0);
+          ctx.fillStyle = "#74726B";
+          ctx.fillRect(lpX - 8, gy - 2, 16, 4);
+
+          ctx.fillStyle = "#878580";
           ctx.font = '9.5px "JetBrains Mono", monospace';
           const xStart = Math.round(minX);
           const xEnd = Math.round(maxX);
@@ -1984,28 +2734,28 @@
           ctx.textAlign = "center";
           for (const xv of xTicks) {
             const sx = toX(xv);
-            if (sx < padX || sx > w - padR + 8) continue;
+            if (sx < padX - 4 || sx > w - padR + 12) continue;
             ctx.beginPath();
             ctx.moveTo(sx, gy);
             ctx.lineTo(sx, gy + 4);
             ctx.stroke();
-            ctx.fillText(`${xv}m`, sx, Math.min(h - 6, gy + 14));
+            ctx.fillText(fmtAxisDist(xv), sx, Math.min(h - 6, gy + 15));
           }
         }
 
-        // Subtle starfield / high-altitude reference ticks for rocket
+        // High-altitude starfield
         if (kind === "rocket") {
-          ctx.fillStyle = "rgba(255,255,255,0.22)";
-          for (let i = 0; i < 18; i++) {
+          ctx.fillStyle = "rgba(230,228,217,0.20)";
+          for (let i = 0; i < 20; i++) {
             const sx = ((i * 193) % Math.floor(w - 20)) + 10;
-            const sy = ((i * 97) % Math.floor(h * 0.58)) + 8;
-            ctx.fillRect(sx, sy, 1.5, 1.5);
+            const sy = ((i * 97) % Math.floor(h * 0.56)) + 8;
+            ctx.fillRect(sx, sy, 1.4, 1.4);
           }
         }
 
         // Future path (dashed muted)
         ctx.save();
-        ctx.strokeStyle = "rgba(255,255,255,0.14)";
+        ctx.strokeStyle = "rgba(230,228,217,0.16)";
         ctx.setLineDash([4, 4]);
         ctx.lineWidth = 1.25;
         ctx.beginPath();
@@ -2022,8 +2772,8 @@
         const cx = toX(cur.posX);
         const cy = toY(cur.posY);
         ctx.save();
-        ctx.strokeStyle = kind === "rocket" ? "rgba(56,163,216,0.28)" : "rgba(52,211,153,0.28)";
-        ctx.lineWidth = 6;
+        ctx.strokeStyle = kind === "rocket" ? "rgba(95,179,168,0.26)" : "rgba(156,175,110,0.26)";
+        ctx.lineWidth = 5.5;
         ctx.lineCap = "round";
         ctx.beginPath();
         for (let i = 0; i <= cur.idx; i++) {
@@ -2035,38 +2785,40 @@
         ctx.lineTo(cx, cy);
         ctx.stroke();
 
-        ctx.strokeStyle = kind === "rocket" ? "#38a3d8" : "#34d399";
+        ctx.strokeStyle = kind === "rocket" ? "#5FB3A8" : "#9CAF6E";
         ctx.lineWidth = 2.25;
         ctx.stroke();
         ctx.restore();
 
-        // Velocity vector arrow
-        const vLen = Math.min(44, Math.max(12, cur.speed * 0.42));
-        if (cur.speed > 0.5) {
-          const vxN = cur.velX / cur.speed;
-          const vyN = -cur.velY / cur.speed;
-          const ax = cx + vxN * vLen;
-          const ay = cy + vyN * vLen;
-          ctx.strokeStyle = "#34d399";
-          ctx.lineWidth = 1.6;
-          ctx.beginPath();
-          ctx.moveTo(cx, cy);
-          ctx.lineTo(ax, ay);
-          ctx.stroke();
-          const ang = Math.atan2(vyN, vxN);
-          ctx.fillStyle = "#34d399";
-          ctx.beginPath();
-          ctx.moveTo(ax, ay);
-          ctx.lineTo(ax - Math.cos(ang - 0.5) * 6, ay - Math.sin(ang - 0.5) * 6);
-          ctx.lineTo(ax - Math.cos(ang + 0.5) * 6, ay - Math.sin(ang + 0.5) * 6);
-          ctx.closePath();
-          ctx.fill();
+        // Real mission event diamonds (MECO, Apogee, Touchdown)
+        if (telemetry.events) {
+          for (const ev of telemetry.events) {
+            const ex = toX(ev.posX);
+            const ey = toY(ev.posY);
+            const color =
+              ev.kind === "MECO" ? "#DA702C"
+              : ev.kind === "IMPACT" ? "#D14D41"
+              : "#DAB03A";
+            drawEventDiamond(ctx, ex, ey, color, `${ev.label} ${ev.detail}`, ex > w - padR - 64);
+          }
+        }
+
+        // Toggleable velocity (olive) & acceleration (amber) vectors
+        if (showVectors) {
+          if (cur.speed > 0.5) {
+            const vLen = Math.min(44, Math.max(14, Math.sqrt(cur.speed) * 2.2));
+            drawArrow(ctx, cx, cy, cur.velX, -cur.velY, "#9CAF6E", vLen);
+          }
+          const aMag = Math.hypot(cur.accelX, cur.accelY);
+          if (aMag > 0.5) {
+            const aLen = Math.min(34, Math.max(12, Math.sqrt(aMag) * 4.5));
+            drawArrow(ctx, cx, cy, cur.accelX, -cur.accelY, "#DA702C", aLen);
+          }
         }
 
         if (kind === "rocket") {
-          // Crosshair drop line to ground
           ctx.save();
-          ctx.strokeStyle = "rgba(56,163,216,0.18)";
+          ctx.strokeStyle = "rgba(95,179,168,0.20)";
           ctx.setLineDash([2, 3]);
           ctx.beginPath();
           ctx.moveTo(cx, cy);
@@ -2074,117 +2826,85 @@
           ctx.stroke();
           ctx.restore();
 
-          // Sleek 6-DoF rocket silhouette rotated by REAL quaternion pitch
           const pitch = cur.pitchRad || 0;
-          const burning = cur.mass === undefined || cur.mass > 420.01;
+          const burning = cur.mass === undefined || cur.mass > (telemetry.dryMass || 420.0) + 0.05;
           ctx.save();
           ctx.translate(cx, cy);
           ctx.rotate(-pitch);
 
-          // Exhaust plume during active burn
           if (burning) {
             const flicker = 0.86 + 0.28 * Math.sin(visualClock * 38);
-            const plumeLen = (24 + Math.min(18, cur.speed * 0.16)) * flicker;
-            const pg = ctx.createLinearGradient(0, 14, 0, 14 + plumeLen);
+            const plumeLen = (20 + Math.min(18, cur.speed * 0.06)) * flicker;
+            const pg = ctx.createLinearGradient(0, 12, 0, 12 + plumeLen);
             pg.addColorStop(0, "rgba(255,248,220,0.95)");
-            pg.addColorStop(0.32, "rgba(251,146,60,0.85)");
-            pg.addColorStop(0.75, "rgba(56,163,216,0.4)");
-            pg.addColorStop(1, "rgba(56,163,216,0)");
+            pg.addColorStop(0.35, "rgba(218,112,44,0.88)");
+            pg.addColorStop(0.78, "rgba(95,179,168,0.38)");
+            pg.addColorStop(1, "rgba(95,179,168,0)");
             ctx.fillStyle = pg;
             ctx.beginPath();
-            ctx.moveTo(-4.5, 13);
-            ctx.lineTo(0, 14 + plumeLen);
-            ctx.lineTo(4.5, 13);
+            ctx.moveTo(-4, 11);
+            ctx.lineTo(0, 12 + plumeLen);
+            ctx.lineTo(4, 11);
             ctx.closePath();
             ctx.fill();
           }
 
-          // Delta fins
-          ctx.fillStyle = "#64748b";
+          ctx.fillStyle = "#74726B";
           ctx.beginPath();
-          ctx.moveTo(-4.5, 4);
-          ctx.lineTo(-10, 12);
-          ctx.lineTo(-4.5, 12);
-          ctx.closePath();
-          ctx.fill();
+          ctx.moveTo(-4, 3); ctx.lineTo(-9, 10); ctx.lineTo(-4, 10); ctx.closePath(); ctx.fill();
           ctx.beginPath();
-          ctx.moveTo(4.5, 4);
-          ctx.lineTo(10, 12);
-          ctx.lineTo(4.5, 12);
-          ctx.closePath();
-          ctx.fill();
+          ctx.moveTo(4, 3); ctx.lineTo(9, 10); ctx.lineTo(4, 10); ctx.closePath(); ctx.fill();
 
-          // Fuselage
-          ctx.fillStyle = "#e2e8f0";
+          ctx.fillStyle = "#E6E4D9";
           ctx.beginPath();
-          ctx.moveTo(0, -18);
-          ctx.quadraticCurveTo(5.2, -9, 4.8, 11);
-          ctx.lineTo(-4.8, 11);
-          ctx.quadraticCurveTo(-5.2, -9, 0, -18);
+          ctx.moveTo(0, -16);
+          ctx.quadraticCurveTo(4.8, -8, 4.4, 9.5);
+          ctx.lineTo(-4.4, 9.5);
+          ctx.quadraticCurveTo(-4.8, -8, 0, -16);
           ctx.closePath();
           ctx.fill();
 
-          // Nose accent band
-          ctx.fillStyle = "#38a3d8";
-          ctx.fillRect(-4.6, -4, 9.2, 3);
-
-          // Engine nozzle
-          ctx.fillStyle = "#334155";
-          ctx.fillRect(-3.6, 11, 7.2, 2.8);
+          ctx.fillStyle = "#5FB3A8";
+          ctx.fillRect(-4.2, -4, 8.4, 2.8);
+          ctx.fillStyle = "#3A3834";
+          ctx.fillRect(-3.2, 9.5, 6.4, 2.4);
           ctx.restore();
 
-          // Live HUD & Attitude Pitch Dial
-          const pitchDeg = (pitch * 180) / Math.PI;
-          drawHudBox(ctx, 14, 12, [
-            { label: "ALT", val: `${cur.posY.toFixed(1)} m`, color: "#6cc4ea" },
-            { label: "VEL", val: `${cur.speed.toFixed(1)} m/s`, color: "#34d399" },
-            { label: "PITCH", val: `${pitchDeg.toFixed(1)}°`, color: "#fbbf24" },
-            ...(cur.mass !== undefined ? [{ label: "MASS", val: `${cur.mass.toFixed(1)} kg`, color: "#e8ecf2" }] : []),
-          ]);
-          drawAttitudeDial(ctx, w - 48, 52, 29, pitch);
+          // Attitude pitch dial cleanly tucked in dedicated right gutter
+          drawAttitudeDial(ctx, w - 36, 48, 24, pitch);
         } else {
-          // Reference body marker + axis projections
           ctx.save();
-          ctx.strokeStyle = "rgba(56,163,216,0.2)";
+          ctx.strokeStyle = "rgba(95,179,168,0.2)";
           ctx.setLineDash([2, 3]);
           ctx.beginPath();
-          ctx.moveTo(cx, cy);
-          ctx.lineTo(cx, gy);
-          ctx.moveTo(cx, cy);
-          ctx.lineTo(padX - 6, cy);
+          ctx.moveTo(cx, cy); ctx.lineTo(cx, gy);
+          ctx.moveTo(cx, cy); ctx.lineTo(padX - 4, cy);
           ctx.stroke();
           ctx.restore();
 
-          ctx.fillStyle = "rgba(56,163,216,0.25)";
+          ctx.fillStyle = "rgba(95,179,168,0.25)";
           ctx.beginPath();
-          ctx.arc(cx, cy, 13, 0, Math.PI * 2);
+          ctx.arc(cx, cy, 12, 0, Math.PI * 2);
           ctx.fill();
-          ctx.fillStyle = "#38a3d8";
-          ctx.strokeStyle = "#f1f5f9";
+          ctx.fillStyle = "#5FB3A8";
+          ctx.strokeStyle = "#E6E4D9";
           ctx.lineWidth = 2;
           ctx.beginPath();
-          ctx.arc(cx, cy, 6, 0, Math.PI * 2);
+          ctx.arc(cx, cy, 5.5, 0, Math.PI * 2);
           ctx.fill();
           ctx.stroke();
-
-          drawHudBox(ctx, 14, 12, [
-            { label: "POS X", val: `${cur.posX.toFixed(1)} m`, color: "#e8ecf2" },
-            { label: "POS Y", val: `${cur.posY.toFixed(1)} m`, color: "#6cc4ea" },
-            { label: "SPEED", val: `${cur.speed.toFixed(1)} m/s`, color: "#34d399" },
-          ]);
         }
       } else {
-        // Quadcopter PID Hover Viewport
+        // Quadcopter PID Hover Viewport (unobstructed axes)
         const target = telemetry.targetAlt !== undefined ? telemetry.targetAlt : 10.0;
         const ys = history.map((p) => p.posY);
         const minY = Math.min(0, ...ys);
         const maxY = Math.max(target * 1.35, ...ys);
-        const padL = 54, padR = 32, padT = 26, padB = 34;
+        const padL = 54, padR = 28, padT = 22, padB = 30;
         const ph = h - padT - padB;
         const toY = (vy) => h - padB - ((vy - minY) / Math.max(1e-3, maxY - minY)) * ph;
 
-        // Horizontal altitude grid
-        ctx.strokeStyle = "rgba(255,255,255,0.05)";
+        ctx.strokeStyle = "rgba(255,255,255,0.055)";
         ctx.lineWidth = 1;
         ctx.font = '10px "JetBrains Mono", monospace';
         for (let i = 0; i <= 4; i++) {
@@ -2194,24 +2914,22 @@
           ctx.moveTo(padL, sy);
           ctx.lineTo(w - padR, sy);
           ctx.stroke();
-          ctx.fillStyle = "#5c677a";
+          ctx.fillStyle = "#878580";
           ctx.textAlign = "right";
-          ctx.fillText(`${v.toFixed(1)}m`, padL - 8, sy + 3);
+          ctx.fillText(`${v.toFixed(1)}m`, padL - 8, sy + 3.5);
         }
 
-        // Ground landing pad
         const gy = toY(0);
-        ctx.strokeStyle = "rgba(148,163,184,0.38)";
+        ctx.strokeStyle = "rgba(135,133,128,0.4)";
         ctx.lineWidth = 1.5;
         ctx.beginPath();
         ctx.moveTo(padL, gy);
         ctx.lineTo(w - padR, gy);
         ctx.stroke();
 
-        // Target setpoint line
         const ty = toY(target);
         ctx.save();
-        ctx.strokeStyle = "rgba(251,191,36,0.75)";
+        ctx.strokeStyle = "rgba(218,176,58,0.75)";
         ctx.setLineDash([6, 4]);
         ctx.lineWidth = 1.4;
         ctx.beginPath();
@@ -2219,19 +2937,18 @@
         ctx.lineTo(w - padR, ty);
         ctx.stroke();
         ctx.restore();
-        ctx.fillStyle = "#fbbf24";
+        ctx.fillStyle = "#DAB03A";
         ctx.font = '10px "JetBrains Mono", monospace';
         ctx.textAlign = "right";
         ctx.fillText(`TARGET ${target.toFixed(1)}m`, w - padR, ty - 6);
 
-        // Future path (dashed muted)
         ctx.save();
-        ctx.strokeStyle = "rgba(255,255,255,0.14)";
+        ctx.strokeStyle = "rgba(230,228,217,0.16)";
         ctx.setLineDash([4, 4]);
         ctx.lineWidth = 1.25;
         ctx.beginPath();
         history.forEach((p, idx) => {
-          const px = padL + (w - padL - padR) * (0.14 + 0.72 * (idx / (history.length - 1)));
+          const px = padL + (w - padL - padR) * (0.12 + 0.76 * (idx / (history.length - 1)));
           const py = toY(p.posY);
           if (idx === 0) ctx.moveTo(px, py);
           else ctx.lineTo(px, py);
@@ -2239,141 +2956,92 @@
         ctx.stroke();
         ctx.restore();
 
-        // Live altitude trace with subtle glow sweeping across the viewport
-        const craftX = padL + (w - padL - padR) * (0.14 + 0.72 * progress);
+        const craftX = padL + (w - padL - padR) * (0.12 + 0.76 * progress);
         const craftY = toY(cur.posY);
 
         ctx.save();
-        ctx.strokeStyle = "rgba(56,163,216,0.24)";
+        ctx.strokeStyle = "rgba(95,179,168,0.24)";
         ctx.lineWidth = 5.5;
         ctx.lineCap = "round";
         ctx.beginPath();
         for (let i = 0; i <= cur.idx; i++) {
-          const px = padL + (w - padL - padR) * (0.14 + 0.72 * (i / (history.length - 1)));
+          const px = padL + (w - padL - padR) * (0.12 + 0.76 * (i / (history.length - 1)));
           const py = toY(history[i].posY);
           if (i === 0) ctx.moveTo(px, py);
           else ctx.lineTo(px, py);
         }
         ctx.lineTo(craftX, craftY);
         ctx.stroke();
-
-        ctx.strokeStyle = "#38a3d8";
+        ctx.strokeStyle = "#5FB3A8";
         ctx.lineWidth = 2.1;
         ctx.stroke();
         ctx.restore();
 
-        // Vertical error bar + numeric Δerr tag between craft and target
         const err = target - cur.posY;
         if (Math.abs(err) > 0.08) {
           const bx = craftX + 34;
-          ctx.strokeStyle = "rgba(251,191,36,0.65)";
+          ctx.strokeStyle = "rgba(218,176,58,0.65)";
           ctx.lineWidth = 1.25;
           ctx.beginPath();
-          ctx.moveTo(bx, craftY);
-          ctx.lineTo(bx, ty);
-          ctx.moveTo(bx - 3, craftY);
-          ctx.lineTo(bx + 3, craftY);
-          ctx.moveTo(bx - 3, ty);
-          ctx.lineTo(bx + 3, ty);
+          ctx.moveTo(bx, craftY); ctx.lineTo(bx, ty);
+          ctx.moveTo(bx - 3, craftY); ctx.lineTo(bx + 3, craftY);
+          ctx.moveTo(bx - 3, ty); ctx.lineTo(bx + 3, ty);
           ctx.stroke();
-          ctx.fillStyle = "#fbbf24";
+          ctx.fillStyle = "#DAB03A";
           ctx.font = '9.5px "JetBrains Mono", monospace';
           ctx.textAlign = "left";
           ctx.fillText(`${err >= 0 ? "+" : ""}${err.toFixed(2)}m`, bx + 6, (craftY + ty) / 2 + 3);
         }
 
-        // Vertical velocity vector arrow on craft
-        if (Math.abs(cur.velY) > 0.12) {
-          const vzLen = Math.max(-36, Math.min(36, -cur.velY * 5.2));
-          const ay = craftY + vzLen;
-          const dir = vzLen < 0 ? -1 : 1;
-          ctx.strokeStyle = "#34d399";
-          ctx.lineWidth = 1.5;
-          ctx.beginPath();
-          ctx.moveTo(craftX, craftY);
-          ctx.lineTo(craftX, ay);
-          ctx.stroke();
-          ctx.fillStyle = "#34d399";
-          ctx.beginPath();
-          ctx.moveTo(craftX, ay);
-          ctx.lineTo(craftX - 3.5, ay - dir * 5);
-          ctx.lineTo(craftX + 3.5, ay - dir * 5);
-          ctx.closePath();
-          ctx.fill();
+        if (showVectors && Math.abs(cur.velY) > 0.12) {
+          drawArrow(ctx, craftX, craftY, 0, -cur.velY, "#9CAF6E", Math.min(36, Math.abs(cur.velY) * 5.2));
         }
 
-        // Animated quadcopter craft (level hover with tiny micro-stabilization shimmer)
         const rpmNorm = Math.max(0.4, Math.min(1.8, (cur.rotorSpeed ?? 70) / 80));
         const microLevel = 0.012 * Math.sin(visualClock * 7.5);
         ctx.save();
         ctx.translate(craftX, craftY);
         ctx.rotate(microLevel);
-
-        // Subtle rotor downwash
         for (const rx of [-22, 22]) {
           const dg = ctx.createLinearGradient(rx, -4, rx, 24);
-          dg.addColorStop(0, `rgba(56,163,216,${0.26 * Math.min(1.2, rpmNorm)})`);
-          dg.addColorStop(1, "rgba(56,163,216,0)");
+          dg.addColorStop(0, `rgba(95,179,168,${0.26 * Math.min(1.2, rpmNorm)})`);
+          dg.addColorStop(1, "rgba(95,179,168,0)");
           ctx.fillStyle = dg;
           ctx.beginPath();
-          ctx.moveTo(rx - 9, -2);
-          ctx.lineTo(rx - 14, 24);
-          ctx.lineTo(rx + 14, 24);
-          ctx.lineTo(rx + 9, -2);
+          ctx.moveTo(rx - 9, -2); ctx.lineTo(rx - 14, 24); ctx.lineTo(rx + 14, 24); ctx.lineTo(rx + 9, -2);
           ctx.closePath();
           ctx.fill();
         }
-
-        // Landing skids
-        ctx.strokeStyle = "#64748b";
+        ctx.strokeStyle = "#74726B";
         ctx.lineWidth = 1.6;
         ctx.beginPath();
-        ctx.moveTo(-10, 4);
-        ctx.lineTo(-14, 11);
-        ctx.lineTo(-20, 11);
-        ctx.moveTo(10, 4);
-        ctx.lineTo(14, 11);
-        ctx.lineTo(20, 11);
+        ctx.moveTo(-10, 4); ctx.lineTo(-14, 11); ctx.lineTo(-20, 11);
+        ctx.moveTo(10, 4); ctx.lineTo(14, 11); ctx.lineTo(20, 11);
         ctx.stroke();
-
-        // Carbon arm frame
-        ctx.strokeStyle = "#cbd5e1";
+        ctx.strokeStyle = "#B7B5AC";
         ctx.lineWidth = 3;
         ctx.beginPath();
-        ctx.moveTo(-24, 0);
-        ctx.lineTo(24, 0);
+        ctx.moveTo(-24, 0); ctx.lineTo(24, 0);
         ctx.stroke();
-
-        // Center flight controller pod
-        ctx.fillStyle = "#e2e8f0";
+        ctx.fillStyle = "#E6E4D9";
         ctx.beginPath();
         ctx.roundRect(-8, -5, 16, 10, 3);
         ctx.fill();
-        ctx.fillStyle = "#38a3d8";
+        ctx.fillStyle = "#5FB3A8";
         ctx.beginPath();
         ctx.arc(0, 0, 2.2, 0, Math.PI * 2);
         ctx.fill();
-
-        // Spinning rotor blur discs
         for (const rx of [-22, 22]) {
-          ctx.fillStyle = "#334155";
+          ctx.fillStyle = "#3A3834";
           ctx.fillRect(rx - 2.5, -5.5, 5, 5.5);
           const span = 12 + 3 * Math.sin(visualClock * 26 * rpmNorm + rx);
-          ctx.strokeStyle = "rgba(126,208,246,0.9)";
+          ctx.strokeStyle = "rgba(95,179,168,0.9)";
           ctx.lineWidth = 2.2;
           ctx.beginPath();
-          ctx.moveTo(rx - span, -6.5);
-          ctx.lineTo(rx + span, -6.5);
+          ctx.moveTo(rx - span, -6.5); ctx.lineTo(rx + span, -6.5);
           ctx.stroke();
         }
         ctx.restore();
-
-        drawHudBox(ctx, 14, 12, [
-          { label: "ALT", val: `${cur.posY.toFixed(2)} m`, color: "#6cc4ea" },
-          { label: "ERR", val: `${err >= 0 ? "+" : ""}${err.toFixed(2)} m`, color: "#fbbf24" },
-          { label: "VZ", val: `${cur.velY.toFixed(2)} m/s`, color: "#34d399" },
-          ...(cur.rotorSpeed !== undefined ? [{ label: "ROTOR", val: `${cur.rotorSpeed.toFixed(1)} rad/s`, color: "#e8ecf2" }] : []),
-        ]);
       }
     }
 
@@ -2417,12 +3085,12 @@
         ctx.stroke();
 
         const valY = maxY - (spanY * i) / 4;
-        ctx.fillStyle = "#6e7b8e";
+        ctx.fillStyle = "#878580";
         ctx.textAlign = "right";
         ctx.fillText(valY.toFixed(1), padL - 8, y + 3.5);
 
         const valV = maxV - (spanV * i) / 4;
-        ctx.fillStyle = "rgba(52,211,153,0.72)";
+        ctx.fillStyle = "rgba(156,175,110,0.72)";
         ctx.textAlign = "left";
         ctx.fillText(valV.toFixed(1), w - padR + 8, y + 3.5);
       }
@@ -2433,7 +3101,7 @@
         if (tgt >= minY && tgt <= maxY) {
           const ty = padT + ph - ((tgt - minY) / spanY) * ph;
           ctx.save();
-          ctx.strokeStyle = "rgba(251,191,36,0.45)";
+          ctx.strokeStyle = "rgba(218,176,58,0.45)";
           ctx.setLineDash([4, 4]);
           ctx.beginPath();
           ctx.moveTo(padL, ty);
@@ -2444,7 +3112,7 @@
       }
 
       // X-axis ticks
-      ctx.fillStyle = "#6e7b8e";
+      ctx.fillStyle = "#878580";
       const xTicks = 4;
       for (let i = 0; i <= xTicks; i++) {
         const tx = padL + (pw * i) / xTicks;
@@ -2455,8 +3123,8 @@
 
       // Subtle area under position curve
       const grad = ctx.createLinearGradient(0, padT, 0, padT + ph);
-      grad.addColorStop(0, "rgba(56,163,216,0.18)");
-      grad.addColorStop(1, "rgba(56,163,216,0.0)");
+      grad.addColorStop(0, "rgba(95,179,168,0.18)");
+      grad.addColorStop(1, "rgba(95,179,168,0.0)");
       ctx.beginPath();
       history.forEach((p, idx) => {
         const x = padL + (p.t / maxT) * pw;
@@ -2471,7 +3139,7 @@
       ctx.fill();
 
       // Position Y series
-      ctx.strokeStyle = "#38a3d8";
+      ctx.strokeStyle = "#5FB3A8";
       ctx.lineWidth = 2;
       ctx.beginPath();
       history.forEach((p, idx) => {
@@ -2484,7 +3152,7 @@
 
       // Velocity Vy series (dashed emerald)
       ctx.save();
-      ctx.strokeStyle = "#34d399";
+      ctx.strokeStyle = "#9CAF6E";
       ctx.lineWidth = 1.5;
       ctx.setLineDash([4, 3]);
       ctx.beginPath();
@@ -2522,20 +3190,20 @@
         ctx.lineTo(x, padT + ph);
         ctx.stroke();
 
-        ctx.fillStyle = "#38a3d8";
+        ctx.fillStyle = "#5FB3A8";
         ctx.beginPath();
         ctx.arc(x, yP, 3.5, 0, Math.PI * 2);
         ctx.fill();
 
-        ctx.fillStyle = "#34d399";
+        ctx.fillStyle = "#9CAF6E";
         ctx.beginPath();
         ctx.arc(x, yV, 3.5, 0, Math.PI * 2);
         ctx.fill();
 
         tooltip.innerHTML =
           `t  ${pt.t.toFixed(2)} s<br>` +
-          `<span style="color:#6cc4ea">Y  ${pt.posY.toFixed(2)} m</span><br>` +
-          `<span style="color:#34d399">Vy ${pt.velY.toFixed(2)} m/s</span>`;
+          `<span style="color:#83CFC6">Y  ${pt.posY.toFixed(2)} m</span><br>` +
+          `<span style="color:#9CAF6E">Vy ${pt.velY.toFixed(2)} m/s</span>`;
         tooltip.classList.add("is-visible");
       } else {
         tooltip.classList.remove("is-visible");
@@ -2664,27 +3332,75 @@
         trajFullWrap.style.display = "flex";
 
         const kindLabel =
-          telemetry.modelKind === "rocket"
-            ? "6-DoF ascent & attitude"
-            : telemetry.modelKind === "quadcopter"
-              ? "PID hover stabilization"
-              : "2D ballistic trajectory";
+          telemetry.modelKind === "orbit"
+            ? "2D Keplerian orbit"
+            : telemetry.modelKind === "rocket"
+              ? (currentFile.includes("ascent") ? "Gravity turn → MECO → descent" : "6-DoF ascent & attitude")
+              : telemetry.modelKind === "quadcopter"
+                ? "PID hover stabilization"
+                : "2D ballistic trajectory";
         document.getElementById("trajTitle").textContent = `${currentFile} · ${kindLabel}`;
 
-        const peakAlt = Math.max(...history.map((p) => p.posY));
-        const finalAlt = history[history.length - 1].posY;
-        const peakSpeed = Math.max(...history.map((p) => p.speed));
+        const maxT = Math.max(1e-6, history[history.length - 1].t);
+        renderEventTrack(telemetry.events || [], maxT);
+
+        // Update stat cards honestly per model kind
         const duration = history[history.length - 1].t;
-        document.getElementById("tPeakAlt").innerHTML = `${peakAlt.toFixed(2)}<span class="metric-unit">m</span>`;
-        document.getElementById("tFinalAlt").innerHTML = `${finalAlt.toFixed(2)}<span class="metric-unit">m</span>`;
-        document.getElementById("tPeakSpeed").innerHTML = `${peakSpeed.toFixed(2)}<span class="metric-unit">m/s</span>`;
-        if (typeof telemetry.maxQuatDrift === "number") {
-          document.getElementById("tFourthLabel").textContent = "Max quat drift";
-          document.getElementById("tDuration").textContent = telemetry.maxQuatDrift.toExponential(2);
+        if (telemetry.modelKind === "orbit") {
+          const re = telemetry.earthRadius || 6371000;
+          const altsKm = history.map((p) => (Math.hypot(p.posX || 0, p.posY) - re) / 1000);
+          document.getElementById("tFirstLabel").textContent = "Apoapsis";
+          document.getElementById("tPeakAlt").innerHTML = `${Math.max(...altsKm).toFixed(1)}<span class="metric-unit">km</span>`;
+          document.getElementById("tSecondLabel").textContent = "Periapsis";
+          document.getElementById("tFinalAlt").innerHTML = `${Math.min(...altsKm).toFixed(1)}<span class="metric-unit">km</span>`;
+          document.getElementById("tThirdLabel").textContent = "Peak speed";
+          document.getElementById("tPeakSpeed").innerHTML = `${(Math.max(...history.map((p) => p.speed)) / 1000).toFixed(2)}<span class="metric-unit">km/s</span>`;
+          document.getElementById("tFourthLabel").textContent = "Energy drift";
+          const ePct = telemetry.energyDriftPct;
+          document.getElementById("tDuration").textContent = typeof ePct === "number" ? `${ePct >= 0 ? "+" : ""}${ePct.toFixed(3)}%` : "—";
         } else {
-          document.getElementById("tFourthLabel").textContent = "Duration";
-          document.getElementById("tDuration").innerHTML = `${duration.toFixed(2)}<span class="metric-unit">s</span>`;
+          const peakAlt = Math.max(...history.map((p) => p.posY));
+          const finalAlt = history[history.length - 1].posY;
+          const peakSpeed = Math.max(...history.map((p) => p.speed));
+          document.getElementById("tFirstLabel").textContent = "Peak altitude";
+          document.getElementById("tPeakAlt").innerHTML = `${fmtDist(peakAlt)}`;
+          document.getElementById("tSecondLabel").textContent = "Final altitude";
+          document.getElementById("tFinalAlt").innerHTML = `${fmtDist(finalAlt)}`;
+          document.getElementById("tThirdLabel").textContent = "Peak speed";
+          document.getElementById("tPeakSpeed").innerHTML = `${peakSpeed.toFixed(1)}<span class="metric-unit">m/s</span>`;
+          if (typeof telemetry.maxQuatDrift === "number") {
+            document.getElementById("tFourthLabel").textContent = "Max quat drift";
+            document.getElementById("tDuration").textContent = telemetry.maxQuatDrift.toExponential(2);
+          } else {
+            document.getElementById("tFourthLabel").textContent = "Duration";
+            document.getElementById("tDuration").innerHTML = `${duration.toFixed(2)}<span class="metric-unit">s</span>`;
+          }
         }
+
+        // Honest Physics Model & Assumptions caption bar
+        const capParts = [`<span><strong>Model:</strong> ${escapeHtml(telemetry.integratorLabel || "Deterministic Euler")}</span>`];
+        const detailBits = [];
+        if (typeof telemetry.mecoT === "number") detailBits.push(`MECO t=${telemetry.mecoT.toFixed(1)}s`);
+        if (typeof telemetry.maxDynamicPressurePa === "number" && telemetry.modelKind !== "orbit") {
+          detailBits.push(`Max q (ISA ref) ${(telemetry.maxDynamicPressurePa / 1000).toFixed(2)} kPa`);
+        }
+        if (typeof telemetry.energyDriftPct === "number") {
+          detailBits.push(`ΔE/E₀ ${telemetry.energyDriftPct >= 0 ? "+" : ""}${telemetry.energyDriftPct.toFixed(3)}%`);
+        }
+        if (typeof telemetry.maxQuatDrift === "number") {
+          detailBits.push(`q_drift ${telemetry.maxQuatDrift.toExponential(2)}`);
+        }
+        if (detailBits.length > 0) {
+          capParts.push(`<span>${escapeHtml(detailBits.join(" · "))}</span>`);
+        }
+        document.getElementById("physicsCaption").innerHTML = capParts.join("");
+
+        // Highlight active preset if it matches
+        document.querySelectorAll("[data-preset]").forEach((b) => {
+          const p = b.getAttribute("data-preset");
+          const active = (p === "orbit" && Math.abs(duration - 7200) < 10) || (p !== "orbit" && Math.abs(duration - Number(p)) < 0.25);
+          b.classList.toggle("is-active", active);
+        });
 
         // Auto-open the live visual viewport on Run Simulation
         switchTab("trajectory");
@@ -2703,11 +3419,15 @@
     }
 
     async function runAction(command, extra = {}) {
+      const seq = ++execSeq;
+      if (execAbort) execAbort.abort();
+      execAbort = new AbortController();
+
+      const requestFile = currentFile;
       const cmdKey = extra.llvm ? "emit-ir-llvm" : command;
       setActiveCommand(cmdKey);
 
-      const buttons = document.querySelectorAll("[data-cmd]");
-      buttons.forEach((b) => { b.disabled = true; });
+      const tStart = performance.now();
       statusLabel.className = "state-label is-run";
       statusLabel.textContent = "Running…";
 
@@ -2715,8 +3435,9 @@
         const res = await fetch("/api/execute", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
+          signal: execAbort.signal,
           body: JSON.stringify({
-            filename: currentFile,
+            filename: requestFile,
             code: editor.value,
             command,
             fixed64: fixed64Mode,
@@ -2727,6 +3448,12 @@
           }),
         });
         const data = await res.json();
+        if (seq !== execSeq || requestFile !== currentFile) return;
+
+        const elapsedMs = typeof data.durationMs === "number"
+          ? data.durationMs
+          : Math.max(1, Math.round(performance.now() - tStart));
+
         if (data.formatted) {
           editor.value = data.formatted;
           syncEditorVisuals();
@@ -2741,20 +3468,44 @@
           );
           renderGutter(editor.value.split("\n").length);
           outputEl.classList.add("is-diags");
-          outputEl.innerHTML = renderDiagnosticsHtml(data.diagnostics, currentFile);
+          outputEl.innerHTML = renderDiagnosticsHtml(data.diagnostics, requestFile);
           outputEl.querySelectorAll(".diag-loc").forEach((btn) => {
             btn.addEventListener("click", () => {
               jumpToLineCol(Number(btn.getAttribute("data-line")) || 1, Number(btn.getAttribute("data-col")) || 1);
             });
           });
-          outputEl.querySelectorAll("[data-jump-file]").forEach((btn) => {
+          outputEl.querySelectorAll("[data-fix-fixture]").forEach((btn) => {
             btn.addEventListener("click", async () => {
-              await loadExample(btn.getAttribute("data-jump-file"));
+              editor.value = FIXED_PHYSICS_EXAMPLE;
+              errorLines = new Set();
+              syncEditorVisuals();
               await runAction("check");
             });
           });
+          outputEl.querySelectorAll("[data-jump-file]").forEach((btn) => {
+            btn.addEventListener("click", async () => {
+              const loaded = await loadExample(btn.getAttribute("data-jump-file"));
+              if (loaded) await runAction("check");
+            });
+          });
+        } else if (command === "test" && data.testSummary) {
+          statusLabel.textContent = data.success
+            ? `${data.testSummary.passed} passed · ${elapsedMs} ms`
+            : `${data.testSummary.failed} failed · ${elapsedMs} ms`;
+          errorLines = new Set();
+          renderGutter(editor.value.split("\n").length);
+          outputEl.classList.add("is-diags");
+          outputEl.innerHTML = renderTestSummaryHtml(requestFile, data.testSummary);
+        } else if (command === "replay" && data.replaySummary) {
+          statusLabel.textContent = data.success
+            ? `Verified · ${elapsedMs} ms`
+            : `Mismatch · ${elapsedMs} ms`;
+          errorLines = new Set();
+          renderGutter(editor.value.split("\n").length);
+          outputEl.classList.add("is-diags");
+          outputEl.innerHTML = renderReplaySummaryHtml(requestFile, data.replaySummary);
         } else {
-          statusLabel.textContent = data.success ? "Passed" : "Error";
+          statusLabel.textContent = data.success ? `Passed · ${elapsedMs} ms` : "Error";
           errorLines = new Set();
           renderGutter(editor.value.split("\n").length);
           outputEl.classList.remove("is-diags");
@@ -2772,13 +3523,13 @@
           switchTab("output");
         }
       } catch (err) {
+        if (err && err.name === "AbortError") return;
+        if (seq !== execSeq) return;
         lastRawOutput = String(err);
         statusLabel.className = "state-label is-err";
         statusLabel.textContent = "Request failed";
         outputEl.classList.remove("is-diags");
         outputEl.innerHTML = `<span class="out-err-head">${escapeHtml(lastRawOutput)}</span>`;
-      } finally {
-        buttons.forEach((b) => { b.disabled = false; });
       }
     }
 
@@ -2793,7 +3544,7 @@
     document.getElementById("trajRunBtn").addEventListener("click", () => runAction("run"));
 
     // Initial load
-    loadExample("rocket_6dof.aero").then(() => runAction("check"));
+    loadExample("rocket_6dof.aero").then((ok) => { if (ok) runAction("check"); });
   </script>
 </body>
 </html>

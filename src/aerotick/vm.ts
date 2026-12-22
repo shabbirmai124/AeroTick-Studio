@@ -592,6 +592,7 @@ export class DeterministicVm {
     this.tick = 0;
     this.simTime = 0;
     const isOrbital = this.layout.stateName.toLowerCase().includes("orbit");
+    const isAscent = this.layout.stateName.toLowerCase().includes("ascent");
     const isRocket = this.layout.fields.some((f) => f.name === "fuel_rate" || f.name === "drag_k");
     const isQuad = this.layout.fields.some((f) => f.name === "altitude" || f.name === "integral_err");
 
@@ -607,17 +608,17 @@ export class DeterministicVm {
             arr[base + 1] = isOrbital || isRocket ? 0 : 120 + spread;
             arr[base + 2] = 0;
           } else if (f.name === "vel") {
-            arr[base] = isOrbital ? 0 : 28 + (i % 5) * 1.2;
-            arr[base + 1] = isOrbital ? 7_672 : isRocket ? 0 : 42;
+            arr[base] = isOrbital ? 0 : isAscent ? 14 : 28 + (i % 5) * 1.2;
+            arr[base + 1] = isOrbital ? 8_450 : isRocket ? 0 : 42;
             arr[base + 2] = 0;
           } else if (f.name === "thrust") {
             arr[base] = 0;
-            arr[base + 1] = isRocket ? 24_000 : 1_180;
+            arr[base + 1] = isAscent ? 34_000 : isRocket ? 24_000 : 1_180;
             arr[base + 2] = 0;
           } else if (f.name === "omega") {
-            arr[base] = 0.02 * (i % 3);
+            arr[base] = isAscent ? 0 : 0.02 * (i % 3);
             arr[base + 1] = 0;
-            arr[base + 2] = 0.05;
+            arr[base + 2] = isAscent ? -0.014 : 0.05;
           }
           arr[base + 3] = 0;
         } else if (f.mirType === "quat_simd4") {
@@ -627,8 +628,8 @@ export class DeterministicVm {
         } else {
           const vals: Record<string, number> = {
             mass: isRocket ? 1_200 : isQuad ? 1.8 : 100,
-            fuel_rate: 4.2,
-            drag_k: 0.32,
+            fuel_rate: isAscent ? 24.0 : 4.2,
+            drag_k: isAscent ? 0.22 : 0.32,
             cd: 0.45,
             area: 1.2,
             rho: 1.225,

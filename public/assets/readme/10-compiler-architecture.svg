@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+  <defs>
+    <radialGradient id="vpGrad" cx="50%" cy="15%" r="75%">
+      <stop offset="0%" stop-color="#1D1C18"/>
+      <stop offset="100%" stop-color="#11100E"/>
+    </radialGradient>
+    <linearGradient id="plumeGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFF4D6" stop-opacity="0.95"/>
+      <stop offset="35%" stop-color="#DA702C" stop-opacity="0.88"/>
+      <stop offset="78%" stop-color="#5FB3A8" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#5FB3A8" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="washGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#5FB3A8" stop-opacity="0.30"/>
+      <stop offset="100%" stop-color="#5FB3A8" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="900" fill="#100F0D"/>
+  
+    <rect x="0" y="0" width="1600" height="72" fill="#131210"/>
+    <line x1="0" y1="72" x2="1600" y2="72" stroke="#2A2926"/>
+    <text x="48" y="45" fill="#E6E4D9" font-family="'IBM Plex Sans', 'Inter', 'DejaVu Sans', sans-serif" font-size="22" font-weight="600">AeroTick Studio Compiler Architecture &amp; Live Throughput</text>
+    <text x="1552" y="44" text-anchor="end" fill="#878580" font-family="'JetBrains Mono', 'DejaVu Sans Mono', ui-monospace, monospace" font-size="12.5">12 Rust Crates + TypeScript Studio Engine</text>
+    <rect x="48" y="128" width="272" height="106" rx="7" fill="#171614" stroke="#3A3834"/><text x="68" y="168" fill="#E6E4D9" font-family="'IBM Plex Sans', 'Inter', 'DejaVu Sans', sans-serif" font-size="15" font-weight="600">1. Lexer</text><text x="68" y="196" fill="#878580" font-family="'JetBrains Mono', 'DejaVu Sans Mono', ui-monospace, monospace" font-size="11.5">Zero-copy tokens</text><polygon points="326,175 346,181 326,187" fill="#5FB3A8"/><rect x="356" y="128" width="272" height="106" rx="7" fill="#171614" stroke="#3A3834"/><text x="376" y="168" fill="#E6E4D9" font-family="'IBM Plex Sans', 'Inter', 'DejaVu Sans', sans-serif" font-size="15" font-weight="600">2. Parser</text><text x="376" y="196" fill="#878580" font-family="'JetBrains Mono', 'DejaVu Sans Mono', ui-monospace, monospace" font-size="11.5">Typed AST</text><polygon points="634,175 654,181 634,187" fill="#5FB3A8"/><rect x="664" y="128" width="272" height="106" rx="7" fill="#171614" stroke="#3A8A84"/><text x="684" y="168" fill="#E6E4D9" font-family="'IBM Plex Sans', 'Inter', 'DejaVu Sans', sans-serif" font-size="15" font-weight="600">3. Sema</text><text x="684" y="196" fill="#878580" font-family="'JetBrains Mono', 'DejaVu Sans Mono', ui-monospace, monospace" font-size="11.5">SI Units &amp; Step Safety</text><polygon points="942,175 962,181 942,187" fill="#5FB3A8"/><rect x="972" y="128" width="272" height="106" rx="7" fill="#171614" stroke="#3A3834"/><text x="992" y="168" fill="#E6E4D9" font-family="'IBM Plex Sans', 'Inter', 'DejaVu Sans', sans-serif" font-size="15" font-weight="600">4. MIR + Opt</text><text x="992" y="196" fill="#878580" font-family="'JetBrains Mono', 'DejaVu Sans Mono', ui-monospace, monospace" font-size="11.5">Unit-erased SoA IR</text><polygon points="1250,175 1270,181 1250,187" fill="#5FB3A8"/><rect x="1280" y="128" width="272" height="106" rx="7" fill="#171614" stroke="#3A3834"/><text x="1300" y="168" fill="#E6E4D9" font-family="'IBM Plex Sans', 'Inter', 'DejaVu Sans', sans-serif" font-size="15" font-weight="600">5. Backends</text><text x="1300" y="196" fill="#878580" font-family="'JetBrains Mono', 'DejaVu Sans Mono', ui-monospace, monospace" font-size="11.5">JIT / VM / LLVM / Rust / C11</text>
+
+    <rect x="48" y="294" width="1504" height="444" rx="8" fill="#171614" stroke="#3A3834"/>
+    <text x="80" y="338" fill="#E6E4D9" font-family="'IBM Plex Sans', 'Inter', 'DejaVu Sans', sans-serif" font-size="16" font-weight="600">Live Benchmark Throughput (64 entities × 1,000 ticks, Node.js/TypeScript Deterministic VM)</text>
+    <text x="80" y="362" fill="#878580" font-family="'IBM Plex Sans', 'Inter', 'DejaVu Sans', sans-serif" font-size="12.5">Native Cranelift JIT &amp; Rayon multi-threaded swarm run locally via the pure-Rust workspace (crates/aeroc &amp; crates/aerotick-web).</text>
+    
+      <text x="80" y="398" fill="#E6E4D9" font-family="'JetBrains Mono', 'DejaVu Sans Mono', ui-monospace, monospace" font-size="13.5" font-weight="500">reference_body.aero</text>
+      <rect x="80" y="412" width="980" height="24" rx="4" fill="#5FB3A8"/>
+      <text x="1072" y="429" fill="#83CFC6" font-family="'JetBrains Mono', 'DejaVu Sans Mono', ui-monospace, monospace" font-size="12">Float64: 390,874 ent-ticks/s</text>
+      <rect x="80" y="442" width="325" height="24" rx="4" fill="#9CAF6E"/>
+      <text x="417" y="459" fill="#9CAF6E" font-family="'JetBrains Mono', 'DejaVu Sans Mono', ui-monospace, monospace" font-size="12">Fixed64 Q32.32: 129,595 ent-ticks/s</text>
+    
+      <text x="80" y="506" fill="#E6E4D9" font-family="'JetBrains Mono', 'DejaVu Sans Mono', ui-monospace, monospace" font-size="13.5" font-weight="500">quadcopter_pid.aero</text>
+      <rect x="80" y="520" width="296" height="24" rx="4" fill="#5FB3A8"/>
+      <text x="388" y="537" fill="#83CFC6" font-family="'JetBrains Mono', 'DejaVu Sans Mono', ui-monospace, monospace" font-size="12">Float64: 118,046 ent-ticks/s</text>
+      <rect x="80" y="550" width="162" height="24" rx="4" fill="#9CAF6E"/>
+      <text x="254" y="567" fill="#9CAF6E" font-family="'JetBrains Mono', 'DejaVu Sans Mono', ui-monospace, monospace" font-size="12">Fixed64 Q32.32: 64,637 ent-ticks/s</text>
+    
+      <text x="80" y="614" fill="#E6E4D9" font-family="'JetBrains Mono', 'DejaVu Sans Mono', ui-monospace, monospace" font-size="13.5" font-weight="500">rocket_6dof.aero</text>
+      <rect x="80" y="628" width="298" height="24" rx="4" fill="#5FB3A8"/>
+      <text x="390" y="645" fill="#83CFC6" font-family="'JetBrains Mono', 'DejaVu Sans Mono', ui-monospace, monospace" font-size="12">Float64: 118,822 ent-ticks/s</text>
+      <rect x="80" y="658" width="113" height="24" rx="4" fill="#9CAF6E"/>
+      <text x="205" y="675" fill="#9CAF6E" font-family="'JetBrains Mono', 'DejaVu Sans Mono', ui-monospace, monospace" font-size="12">Fixed64 Q32.32: 45,175 ent-ticks/s</text>
+    
+
+    <rect x="48" y="766" width="1504" height="90" rx="6" fill="#141311" stroke="#2A2926"/>
+    <text x="80" y="803" fill="#B7B5AC" font-family="'IBM Plex Sans', 'Inter', 'DejaVu Sans', sans-serif" font-size="13" font-weight="600">Workspace Crates (Rust Edition 2024)</text>
+    <text x="80" y="832" fill="#878580" font-family="'JetBrains Mono', 'DejaVu Sans Mono', ui-monospace, monospace" font-size="11.5">aeroc · aerotick-span · aerotick-lexer · aerotick-ast · aerotick-parser · aerotick-sema · aerotick-mir · aerotick-vm · aerotick-abi · aerotick-codegen-cranelift · aerotick-codegen-llvm · aerotick-lsp · aerotick-web</text>
+  
+</svg>

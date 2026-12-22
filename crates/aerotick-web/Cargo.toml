@@ -3,10 +3,18 @@ name = "aerotick-web"
 version = "2.0.0"
 edition = "2024"
 license = "MIT"
+authors = ["Md Shabbir Mia <shabbirmia520@gmail.com>"]
 
 [dependencies]
+aerotick-abi = { path = "../aerotick-abi" }
+aerotick-codegen-llvm = { path = "../aerotick-codegen-llvm" }
+aerotick-lexer = { path = "../aerotick-lexer" }
+aerotick-mir = { path = "../aerotick-mir" }
+aerotick-parser = { path = "../aerotick-parser" }
+aerotick-sema = { path = "../aerotick-sema" }
+aerotick-span = { path = "../aerotick-span" }
+aerotick-vm = { path = "../aerotick-vm" }
 axum = "0.8"
-tokio = { version = "1", features = ["full"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-maud = "0.27"
+tokio = { version = "1", features = ["full"] }

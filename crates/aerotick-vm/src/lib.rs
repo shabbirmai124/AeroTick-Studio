@@ -264,6 +264,7 @@ impl DeterministicVm {
         self.tick = 0;
         self.sim_time = 0.0;
         let is_orbital = self.layout.state_name.to_lowercase().contains("orbit");
+        let is_ascent = self.layout.state_name.to_lowercase().contains("ascent");
         let is_rocket = self
             .layout
             .fields
@@ -295,11 +296,13 @@ impl DeterministicVm {
                                 "vel" => {
                                     arr[base] = if is_orbital {
                                         0.0
+                                    } else if is_ascent {
+                                        14.0
                                     } else {
                                         28.0 + ((i % 5) as f64) * 1.2
                                     };
                                     arr[base + 1] = if is_orbital {
-                                        7_672.0
+                                        8_450.0
                                     } else if is_rocket {
                                         0.0
                                     } else {
@@ -309,13 +312,23 @@ impl DeterministicVm {
                                 }
                                 "thrust" => {
                                     arr[base] = 0.0;
-                                    arr[base + 1] = if is_rocket { 24_000.0 } else { 1_180.0 };
+                                    arr[base + 1] = if is_ascent {
+                                        34_000.0
+                                    } else if is_rocket {
+                                        24_000.0
+                                    } else {
+                                        1_180.0
+                                    };
                                     arr[base + 2] = 0.0;
                                 }
                                 "omega" => {
-                                    arr[base] = 0.02 * ((i % 3) as f64);
+                                    arr[base] = if is_ascent {
+                                        0.0
+                                    } else {
+                                        0.02 * ((i % 3) as f64)
+                                    };
                                     arr[base + 1] = 0.0;
-                                    arr[base + 2] = 0.05;
+                                    arr[base + 2] = if is_ascent { -0.014 } else { 0.05 };
                                 }
                                 _ => {
                                     arr[base] = 0.0;
@@ -348,8 +361,20 @@ impl DeterministicVm {
                                         100.0
                                     }
                                 }
-                                "fuel_rate" => 4.2,
-                                "drag_k" => 0.32,
+                                "fuel_rate" => {
+                                    if is_ascent {
+                                        24.0
+                                    } else {
+                                        4.2
+                                    }
+                                }
+                                "drag_k" => {
+                                    if is_ascent {
+                                        0.22
+                                    } else {
+                                        0.32
+                                    }
+                                }
                                 "cd" => 0.45,
                                 "area" => 1.2,
                                 "rho" => 1.225,
