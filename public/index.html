@@ -1110,10 +1110,10 @@
     .chart-tooltip.is-visible { display: block; }
 
     .traj-full-wrap {
-      padding: 16px 18px 20px;
+      padding: 10px 14px 16px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 8px;
       overflow: auto;
       flex: 1;
     }
@@ -1129,7 +1129,7 @@
     }
 
     .live-cell {
-      padding: 7px 10px;
+      padding: 5px 8px;
       border-right: 1px solid var(--line);
       min-width: 0;
       display: flex;
@@ -1140,7 +1140,7 @@
 
     .live-k {
       font-family: var(--font-mono);
-      font-size: 9.5px;
+      font-size: 9px;
       letter-spacing: 0.04em;
       color: var(--ink-muted);
       white-space: nowrap;
@@ -1150,7 +1150,7 @@
 
     .live-v {
       font-family: var(--font-mono);
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 600;
       color: var(--ink-primary);
       font-variant-numeric: tabular-nums;
@@ -1162,7 +1162,7 @@
     .sim-viewport-frame {
       position: relative;
       width: 100%;
-      height: 292px;
+      height: clamp(195px, 34vh, 250px);
       flex-shrink: 0;
       background: radial-gradient(circle at 50% 18%, #1C1B18 0%, #100F0D 80%);
       border: 1px solid var(--line-strong);
@@ -1179,19 +1179,19 @@
     .playback-bar {
       display: flex;
       align-items: center;
-      gap: 8px;
-      padding: 8px 12px;
+      gap: 6px;
+      padding: 6px 10px;
       background: var(--bg-chrome);
       border: 1px solid var(--line);
       border-radius: var(--radius-sm);
       flex-shrink: 0;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
     }
 
     .pb-scrub-wrap {
       position: relative;
       flex: 1;
-      min-width: 120px;
+      min-width: 72px;
       display: flex;
       align-items: center;
       height: 22px;
@@ -1255,20 +1255,21 @@
     }
 
     .physics-caption {
-      padding: 9px 12px;
+      padding: 7px 10px;
       background: #141311;
       border: 1px solid var(--line);
       border-radius: var(--radius-sm);
       font-family: var(--font-mono);
       font-size: 10.5px;
-      line-height: 1.5;
+      line-height: 1.45;
       color: var(--ink-muted);
       flex-shrink: 0;
       display: flex;
       flex-direction: column;
-      gap: 3px;
+      gap: 2px;
     }
     .physics-caption strong { color: var(--ink-secondary); font-weight: 500; }
+    .physics-warn { color: #DA702C; }
 
     .rail-credit {
       margin-top: auto;
@@ -1290,16 +1291,17 @@
     .rail-credit a:hover { color: var(--tok-fn); }
 
     .pb-btn {
-      height: 28px;
-      padding: 0 11px;
+      height: 26px;
+      padding: 0 9px;
       background: var(--bg-surface);
       border: 1px solid var(--line-strong);
       border-radius: 4px;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 500;
       color: var(--ink-primary);
       cursor: pointer;
       white-space: nowrap;
+      flex-shrink: 0;
       display: inline-flex;
       align-items: center;
       gap: 5px;
@@ -1310,7 +1312,8 @@
 
     .pb-scrub {
       flex: 1;
-      min-width: 120px;
+      min-width: 60px;
+      width: 100%;
       height: 4px;
       accent-color: var(--accent);
       cursor: pointer;
@@ -1318,10 +1321,11 @@
 
     .pb-time {
       font-family: var(--font-mono);
-      font-size: 11.5px;
+      font-size: 10.5px;
       color: var(--ink-secondary);
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .pb-speeds {
@@ -1330,19 +1334,21 @@
       background: var(--bg-canvas);
       border: 1px solid var(--line);
       border-radius: 4px;
-      gap: 2px;
+      gap: 1px;
+      flex-shrink: 0;
     }
 
     .pb-spd {
-      height: 22px;
-      padding: 0 7px;
+      height: 20px;
+      padding: 0 5px;
       background: transparent;
       border: none;
       border-radius: 3px;
       font-family: var(--font-mono);
-      font-size: 11px;
+      font-size: 10.5px;
       color: var(--ink-muted);
       cursor: pointer;
+      white-space: nowrap;
     }
     .pb-spd:hover { color: var(--ink-primary); }
     .pb-spd.is-active { background: var(--bg-surface-hover); color: var(--ink-primary); }
@@ -1390,7 +1396,8 @@
       background: #141311;
       flex-shrink: 0;
     }
-    .traj-stats .metric-cell { padding: 10px 14px; }
+    .traj-stats .metric-cell { padding: 8px 11px; min-width: 0; }
+    .traj-stats .metric-value { font-size: 13.5px; }
 
     /* Responsive Breakpoints */
     @media (max-width: 1060px) {
@@ -1416,6 +1423,7 @@
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
       .metric-cell { border-bottom: 1px solid var(--line); }
+      .playback-bar { flex-wrap: wrap; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -1684,11 +1692,13 @@
 
               <div class="pb-presets" id="durationPresets">
                 <span class="pb-presets-label">Mission span:</span>
-                <button type="button" class="pb-preset-btn" data-preset="10">10 s</button>
-                <button type="button" class="pb-preset-btn" data-preset="30">30 s</button>
-                <button type="button" class="pb-preset-btn" data-preset="60">60 s</button>
-                <button type="button" class="pb-preset-btn" data-preset="120">120 s</button>
-                <button type="button" class="pb-preset-btn" data-preset="orbit">1× Orbit</button>
+                <button type="button" class="pb-preset-btn" data-preset="10" data-scope="suborbital">10 s</button>
+                <button type="button" class="pb-preset-btn" data-preset="30" data-scope="suborbital">30 s</button>
+                <button type="button" class="pb-preset-btn" data-preset="60" data-scope="suborbital">60 s</button>
+                <button type="button" class="pb-preset-btn" data-preset="120" data-scope="suborbital">120 s</button>
+                <button type="button" class="pb-preset-btn" data-preset="orbit-half" data-scope="orbital" hidden>0.5× Orbit</button>
+                <button type="button" class="pb-preset-btn" data-preset="orbit" data-scope="orbital" hidden>1× Orbit</button>
+                <button type="button" class="pb-preset-btn" data-preset="orbit-2x" data-scope="orbital" hidden>2× Orbit</button>
               </div>
 
               <div class="traj-stats" id="trajStats">
@@ -2072,6 +2082,7 @@
       document.getElementById("panelOutput").classList.toggle("is-active", isOut);
       document.getElementById("panelTrajectory").classList.toggle("is-active", !isOut);
       if (!isOut && lastHistory) {
+        trajFullWrap.scrollTop = 0;
         requestAnimationFrame(() => {
           drawFlightViewport(lastHistory, lastTelemetry, playbackProgress);
           drawPlot(canvasFull, tooltipFull, lastHistory, null, playbackProgress);
@@ -2209,6 +2220,7 @@
             document.getElementById("dtInput").value = String(d.dt);
           }
           stopPlayback();
+          updatePresetVisibility(filename);
           lastHistory = null;
           lastTelemetry = null;
           chartTray.classList.remove("is-visible");
@@ -2262,13 +2274,27 @@
       }
     });
 
+    function updatePresetVisibility(filename) {
+      const isOrbitFile = filename === "satellite_orbit_2d.aero";
+      document.querySelectorAll("[data-preset]").forEach((btn) => {
+        const scope = btn.getAttribute("data-scope");
+        const show = isOrbitFile ? scope === "orbital" : scope === "suborbital";
+        btn.hidden = !show;
+        btn.style.display = show ? "" : "none";
+      });
+    }
+
     document.querySelectorAll("[data-preset]").forEach((btn) => {
       btn.addEventListener("click", async () => {
         const p = btn.getAttribute("data-preset");
-        if (p === "orbit") {
-          document.getElementById("ticksInput").value = "3600";
-          document.getElementById("dtInput").value = "2";
+        const isOrbitFile = currentFile === "satellite_orbit_2d.aero";
+        if (p === "orbit-half" || p === "orbit" || p === "orbit-2x") {
+          if (!isOrbitFile) return;
+          const cfg = p === "orbit-half" ? { ticks: 3600, dt: 1 } : p === "orbit-2x" ? { ticks: 3600, dt: 4 } : { ticks: 3600, dt: 2 };
+          document.getElementById("ticksInput").value = String(cfg.ticks);
+          document.getElementById("dtInput").value = String(cfg.dt);
         } else {
+          if (isOrbitFile) return;
           const secs = Number(p) || 30;
           const dt = secs >= 90 ? 0.04 : secs >= 45 ? 0.02 : 0.01;
           document.getElementById("dtInput").value = String(dt);
@@ -2378,7 +2404,11 @@
       }
     }
 
-    function drawEventDiamond(ctx, x, y, color, label, alignRight = false) {
+    function boxesOverlap(a, b) {
+      return !(a.x2 < b.x1 || a.x1 > b.x2 || a.y2 < b.y1 || a.y1 > b.y2);
+    }
+
+    function drawEventDiamond(ctx, x, y, color, label, alignRight = false, placedBoxes = null, bounds = null) {
       ctx.save();
       ctx.fillStyle = color;
       ctx.strokeStyle = "#100F0D";
@@ -2392,10 +2422,42 @@
       ctx.fill();
       ctx.stroke();
 
-      ctx.font = '600 9.5px "JetBrains Mono", monospace';
-      ctx.textAlign = alignRight ? "right" : "left";
-      ctx.fillStyle = color;
-      ctx.fillText(label, alignRight ? x - 8 : x + 8, y + 3);
+      if (label) {
+        ctx.font = '600 9.5px "JetBrains Mono", monospace';
+        const tw = ctx.measureText(label).width;
+        const th = 11;
+        const minX = bounds ? bounds.minX : 6;
+        const maxX = bounds ? bounds.maxX : 1e6;
+        const minY = bounds ? bounds.minY : 12;
+        const maxY = bounds ? bounds.maxY : 1e6;
+        const candidates = [
+          { right: alignRight, dy: -8 },
+          { right: !alignRight, dy: -8 },
+          { right: alignRight, dy: 14 },
+          { right: !alignRight, dy: 14 },
+          { right: alignRight, dy: -22 },
+          { right: !alignRight, dy: -22 },
+        ];
+        let chosen = null;
+        for (const c of candidates) {
+          let lx = c.right ? x - 8 - tw : x + 8;
+          lx = Math.max(minX, Math.min(maxX - tw, lx));
+          const ly = Math.max(minY, Math.min(maxY, y + c.dy));
+          const box = { x1: lx - 3, y1: ly - th, x2: lx + tw + 3, y2: ly + 3 };
+          if (!placedBoxes || !placedBoxes.some((b) => boxesOverlap(box, b))) {
+            chosen = { lx, ly, box };
+            break;
+          }
+        }
+        if (chosen) {
+          if (placedBoxes) placedBoxes.push(chosen.box);
+          ctx.textAlign = "left";
+          ctx.fillStyle = "rgba(16,15,13,0.78)";
+          ctx.fillRect(chosen.lx - 2, chosen.ly - 9, tw + 4, 12);
+          ctx.fillStyle = color;
+          ctx.fillText(label, chosen.lx, chosen.ly);
+        }
+      }
       ctx.restore();
     }
 
@@ -2619,8 +2681,10 @@
         ctx.stroke();
         ctx.restore();
 
-        // Real Apoapsis & Periapsis event markers
+        // Real Apoapsis & Periapsis event markers (collision-aware)
         if (telemetry.events) {
+          const orbitBoxes = [];
+          const orbitBounds = { minX: 10, maxX: w - 10, minY: 16, maxY: h - 22 };
           for (const ev of telemetry.events) {
             if (ev.kind === "APOAPSIS" || ev.kind === "PERIAPSIS") {
               const ex = toX(ev.posX);
@@ -2632,6 +2696,8 @@
                 ev.kind === "APOAPSIS" ? "#DAB03A" : "#5FB3A8",
                 `${ev.kind === "APOAPSIS" ? "APO" : "PERI"} ${ev.detail}`,
                 ex > w * 0.62,
+                orbitBoxes,
+                orbitBounds,
               );
             }
           }
@@ -2677,7 +2743,7 @@
         const maxX = Math.max(minX + 10, ...xs);
         const minY = Math.min(0, ...ys);
         const maxY = Math.max(minY + 10, ...ys);
-        const padX = 56, padR = kind === "rocket" ? 68 : 28, padT = 24, padB = 34;
+        const padX = 56, padR = kind === "rocket" ? 76 : 28, padT = 30, padB = 34;
         const pw = w - padX - padR;
         const ph = h - padT - padB;
         const spanX = (maxX - minX) * 1.14;
@@ -2698,7 +2764,7 @@
           const sy = Math.round(toY(val)) + 0.5;
           ctx.beginPath();
           ctx.moveTo(padX - 4, sy);
-          ctx.lineTo(w - padR + 8, sy);
+          ctx.lineTo(w - padR + 4, sy);
           ctx.stroke();
           ctx.fillStyle = "#878580";
           ctx.textAlign = "right";
@@ -2712,13 +2778,13 @@
           haze.addColorStop(0, "rgba(95,179,168,0)");
           haze.addColorStop(1, "rgba(95,179,168,0.06)");
           ctx.fillStyle = haze;
-          ctx.fillRect(padX - 4, gy - 42, w - padX - padR + 12, 42);
+          ctx.fillRect(padX - 4, gy - 42, w - padX - padR + 8, 42);
 
           ctx.strokeStyle = "rgba(135,133,128,0.42)";
           ctx.lineWidth = 1.25;
           ctx.beginPath();
           ctx.moveTo(padX - 4, gy);
-          ctx.lineTo(w - padR + 8, gy);
+          ctx.lineTo(w - padR + 4, gy);
           ctx.stroke();
 
           // Launch pad datum tick
@@ -2732,9 +2798,12 @@
           const xEnd = Math.round(maxX);
           const xTicks = xEnd > xStart ? [xStart, Math.round((xStart + xEnd) / 2), xEnd] : [xStart];
           ctx.textAlign = "center";
+          let lastTickX = -1e6;
           for (const xv of xTicks) {
             const sx = toX(xv);
-            if (sx < padX - 4 || sx > w - padR + 12) continue;
+            if (sx < padX + 8 || sx > w - padR - 8) continue;
+            if (sx - lastTickX < 56) continue;
+            lastTickX = sx;
             ctx.beginPath();
             ctx.moveTo(sx, gy);
             ctx.lineTo(sx, gy + 4);
@@ -2790,8 +2859,13 @@
         ctx.stroke();
         ctx.restore();
 
-        // Real mission event diamonds (MECO, Apogee, Touchdown)
+        // Real mission event diamonds (MECO, Apogee, Touchdown — collision-aware)
         if (telemetry.events) {
+          const evBoxes = [];
+          if (kind === "rocket") {
+            evBoxes.push({ x1: w - 66, y1: 12, x2: w - 4, y2: 78 }); // reserve pitch dial area
+          }
+          const evBounds = { minX: padX, maxX: w - padR, minY: 16, maxY: Math.max(24, h - padB - 6) };
           for (const ev of telemetry.events) {
             const ex = toX(ev.posX);
             const ey = toY(ev.posY);
@@ -2799,7 +2873,7 @@
               ev.kind === "MECO" ? "#DA702C"
               : ev.kind === "IMPACT" ? "#D14D41"
               : "#DAB03A";
-            drawEventDiamond(ctx, ex, ey, color, `${ev.label} ${ev.detail}`, ex > w - padR - 64);
+            drawEventDiamond(ctx, ex, ey, color, `${ev.label} ${ev.detail}`, ex > w - padR - 86, evBoxes, evBounds);
           }
         }
 
@@ -2871,7 +2945,13 @@
           ctx.restore();
 
           // Attitude pitch dial cleanly tucked in dedicated right gutter
-          drawAttitudeDial(ctx, w - 36, 48, 24, pitch);
+          ctx.save();
+          ctx.fillStyle = "rgba(16,15,13,0.92)";
+          ctx.beginPath();
+          ctx.roundRect(w - 64, 14, 56, 62, 6);
+          ctx.fill();
+          ctx.restore();
+          drawAttitudeDial(ctx, w - 36, 40, 20, pitch);
         } else {
           ctx.save();
           ctx.strokeStyle = "rgba(95,179,168,0.2)";
@@ -3349,8 +3429,9 @@
         if (telemetry.modelKind === "orbit") {
           const re = telemetry.earthRadius || 6371000;
           const altsKm = history.map((p) => (Math.hypot(p.posX || 0, p.posY) - re) / 1000);
+          const apoKm = typeof telemetry.apogeeM === "number" ? telemetry.apogeeM / 1000 : Math.max(...altsKm);
           document.getElementById("tFirstLabel").textContent = "Apoapsis";
-          document.getElementById("tPeakAlt").innerHTML = `${Math.max(...altsKm).toFixed(1)}<span class="metric-unit">km</span>`;
+          document.getElementById("tPeakAlt").innerHTML = `${apoKm.toFixed(1)}<span class="metric-unit">km</span>`;
           document.getElementById("tSecondLabel").textContent = "Periapsis";
           document.getElementById("tFinalAlt").innerHTML = `${Math.min(...altsKm).toFixed(1)}<span class="metric-unit">km</span>`;
           document.getElementById("tThirdLabel").textContent = "Peak speed";
@@ -3359,7 +3440,7 @@
           const ePct = telemetry.energyDriftPct;
           document.getElementById("tDuration").textContent = typeof ePct === "number" ? `${ePct >= 0 ? "+" : ""}${ePct.toFixed(3)}%` : "—";
         } else {
-          const peakAlt = Math.max(...history.map((p) => p.posY));
+          const peakAlt = typeof telemetry.apogeeM === "number" ? telemetry.apogeeM : Math.max(...history.map((p) => p.posY));
           const finalAlt = history[history.length - 1].posY;
           const peakSpeed = Math.max(...history.map((p) => p.speed));
           document.getElementById("tFirstLabel").textContent = "Peak altitude";
@@ -3393,16 +3474,27 @@
         if (detailBits.length > 0) {
           capParts.push(`<span>${escapeHtml(detailBits.join(" · "))}</span>`);
         }
+        if (telemetry.modelKind !== "orbit" && telemetry.dt > 0.1) {
+          capParts.push(`<span class="physics-warn">Warning: dt = ${telemetry.dt}s exceeds recommended ≤0.1 s; coarse Euler stepping may overshoot apogee or trigger early contact.</span>`);
+        }
         document.getElementById("physicsCaption").innerHTML = capParts.join("");
 
-        // Highlight active preset if it matches
+        // Highlight active preset if it matches (scoped to model type)
+        updatePresetVisibility(currentFile);
         document.querySelectorAll("[data-preset]").forEach((b) => {
           const p = b.getAttribute("data-preset");
-          const active = (p === "orbit" && Math.abs(duration - 7200) < 10) || (p !== "orbit" && Math.abs(duration - Number(p)) < 0.25);
+          let active = false;
+          if (!b.hidden) {
+            if (p === "orbit-half") active = Math.abs(duration - 3600) < 10;
+            else if (p === "orbit") active = Math.abs(duration - 7200) < 10;
+            else if (p === "orbit-2x") active = Math.abs(duration - 14400) < 20;
+            else active = Math.abs(duration - Number(p)) < 0.25;
+          }
           b.classList.toggle("is-active", active);
         });
 
-        // Auto-open the live visual viewport on Run Simulation
+        // Auto-open the live visual viewport on Run Simulation with readout visible at top
+        trajFullWrap.scrollTop = 0;
         switchTab("trajectory");
         requestAnimationFrame(() => {
           drawPlot(canvasMini, tooltipMini, history, null, null);

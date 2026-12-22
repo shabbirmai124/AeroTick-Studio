@@ -758,7 +758,7 @@ fn run_cmd(
     let integrator_label = match model_kind {
         "orbit" => "Symplectic Euler · Inverse-square gravity (μ = 3.986e14 m³/s²)",
         _ if is_ascent => "Symplectic Euler · Rational ISA drag · Dry-mass cutoff (420 kg)",
-        "rocket" => "Explicit Euler · Flat-Earth g₀ = 9.80665 m/s² · Quadratic drag",
+        "rocket" => "Symplectic Euler · Flat-Earth g₀ = 9.80665 m/s² · Quadratic drag · Ground clamp",
         "quadcopter" => "Explicit Euler · Vertical PID loop · Setpoint 10.0 m",
         _ => "Explicit Euler · Flat-Earth g₀ = 9.80665 m/s² · Constant thrust",
     };
@@ -860,7 +860,7 @@ fn run_cmd(
                     apogee_x = p[0];
                 }
                 if let (Some(dry), Some(pm), Some(cm)) = (dry_mass_val, prev_mass, mass_now) {
-                    if !meco_recorded && pm > dry + 0.05 && cm <= dry + 0.05 {
+                    if !meco_recorded && pm > dry + 0.05 && cm <= dry + 0.05 && p[1] > 0.01 {
                         meco_recorded = true;
                         meco_t = Some(vm.sim_time);
                         events.push(SimEventJson {
@@ -873,7 +873,7 @@ fn run_cmd(
                         });
                     }
                 }
-                if is_ascent && !impact_recorded && vm.sim_time > 2.0 && p[1] <= 0.01 {
+                if (is_ascent || has_quat) && !impact_recorded && vm.sim_time > 2.0 && p[1] <= 0.01 {
                     impact_recorded = true;
                     events.push(SimEventJson {
                         kind: "IMPACT".to_string(),
@@ -916,7 +916,7 @@ fn run_cmd(
                         "FALL TO PERI"
                     }
                 } else if has_quat {
-                    if is_ascent && p[1] <= 0.01 && vm.sim_time > 2.0 {
+                    if p[1] <= 0.01 && vm.sim_time > 2.0 {
                         "TOUCHDOWN"
                     } else if mass_now.zip(dry_mass_val).is_some_and(|(m, d)| m > d + 0.05) {
                         "POWERED BURN"

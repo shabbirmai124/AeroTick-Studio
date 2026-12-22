@@ -307,7 +307,7 @@ export function runCommand(
         : isAscent
           ? "Symplectic Euler · Rational ISA drag · Dry-mass cutoff (420 kg)"
           : modelKind === "rocket"
-            ? "Explicit Euler · Flat-Earth g₀ = 9.80665 m/s² · Quadratic drag"
+            ? "Symplectic Euler · Flat-Earth g₀ = 9.80665 m/s² · Quadratic drag · Ground clamp"
             : modelKind === "quadcopter"
               ? "Explicit Euler · Vertical PID loop · Setpoint 10.0 m"
               : "Explicit Euler · Flat-Earth g₀ = 9.80665 m/s² · Constant thrust";
@@ -409,14 +409,14 @@ export function runCommand(
             apogeeT = vm.simTime;
             apogeeX = posNow[0];
           }
-          if (hasQuat && dryMassVal !== undefined && !mecoRecorded && prevMass !== undefined && massNow !== undefined) {
+          if (hasQuat && dryMassVal !== undefined && !mecoRecorded && prevMass !== undefined && massNow !== undefined && posNow[1] > 0.01) {
             if (prevMass > dryMassVal + 0.05 && massNow <= dryMassVal + 0.05) {
               mecoRecorded = true;
               mecoT = vm.simTime;
               events.push({ kind: "MECO", label: "MECO", t: vm.simTime, posX: posNow[0], posY: posNow[1], detail: `${posNow[1].toFixed(0)} m` });
             }
           }
-          if (isAscent && !impactRecorded && vm.simTime > 2.0 && posNow[1] <= 0.01) {
+          if ((isAscent || hasQuat) && !impactRecorded && vm.simTime > 2.0 && posNow[1] <= 0.01) {
             impactRecorded = true;
             events.push({ kind: "IMPACT", label: "Touchdown", t: vm.simTime, posX: posNow[0], posY: 0, detail: `${(posNow[0] / 1000).toFixed(2)} km` });
           }
@@ -447,7 +447,7 @@ export function runCommand(
           let phase = "FLIGHT";
           if (modelKind === "orbit") phase = prevDR >= 0 ? "CLIMB TO APO" : "FALL TO PERI";
           else if (hasQuat) {
-            if (isAscent && posNow[1] <= 0.01 && vm.simTime > 2) phase = "TOUCHDOWN";
+            if (posNow[1] <= 0.01 && vm.simTime > 2) phase = "TOUCHDOWN";
             else if (massNow !== undefined && dryMassVal !== undefined && massNow > dryMassVal + 0.05) phase = "POWERED BURN";
             else if (vy >= 0) phase = "COAST ASCENT";
             else phase = "DESCENT";

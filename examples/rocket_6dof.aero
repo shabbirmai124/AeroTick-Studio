@@ -37,11 +37,15 @@ system Rocket6DoFStep(dt: s) {
         let alpha: Vec3<rad/s^2> = inv_inertia * torque_rad;
         let next_omega: Vec3<rad/s> = prev.omega + alpha * dt;
 
-        next.omega = next_omega;
-        next.quat = quat_integrate(prev.quat, next_omega, dt);
-        next.vel = prev.vel + accel * dt;
-        next.pos = prev.pos + prev.vel * dt;
-        next.mass = if prev.mass > DRY_MASS { prev.mass - prev.fuel_rate * dt } else { DRY_MASS };
+        // Symplectic Euler: advance velocity first, then position with ground clamp
+        let next_vel: Vec3<m/s> = prev.vel + accel * dt;
+        let raw_y: m = prev.pos.y + next_vel.y * dt;
+
+        next.omega = if raw_y <= 0.0 m { Vec3(0.0 rad/s, 0.0 rad/s, 0.0 rad/s) } else { next_omega };
+        next.quat = if raw_y <= 0.0 m { prev.quat } else { quat_integrate(prev.quat, next_omega, dt) };
+        next.vel = if raw_y <= 0.0 m { Vec3(0.0 m/s, 0.0 m/s, 0.0 m/s) } else { next_vel };
+        next.pos = if raw_y <= 0.0 m { Vec3(prev.pos.x, 0.0 m, 0.0 m) } else { Vec3(prev.pos.x + next_vel.x * dt, raw_y, 0.0 m) };
+        next.mass = if raw_y <= 0.0 m { prev.mass } else { if prev.mass > DRY_MASS { max(prev.mass - prev.fuel_rate * dt, DRY_MASS) } else { DRY_MASS } };
         next.thrust = prev.thrust;
         next.inertia = prev.inertia;
         next.fuel_rate = prev.fuel_rate;
