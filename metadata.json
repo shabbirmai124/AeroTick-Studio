@@ -1,0 +1,5 @@
+{
+  "name": "AeroTick Studio",
+  "description": "Deterministic, unit-aware 6-DoF physics DSL compiler and simulation IDE.",
+  "requestFramePermissions": []
+}

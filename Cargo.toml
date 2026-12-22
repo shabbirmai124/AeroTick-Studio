@@ -12,6 +12,7 @@ members = [
     "crates/aerotick-vm",
     "crates/aerotick-abi",
     "crates/aerotick-lsp",
+    "crates/aerotick-web",
     "crates/aeroc",
 ]
 

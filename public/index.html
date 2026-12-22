@@ -1,0 +1,2799 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AeroTick Studio — Deterministic Physics IDE</title>
+  <meta name="description" content="Deterministic, unit-aware 6-DoF physics DSL compiler and simulation IDE.">
+  <meta property="og:title" content="AeroTick Studio">
+  <meta property="og:description" content="Deterministic, unit-aware 6-DoF physics DSL compiler and simulation IDE.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+      /* 60% Neutral Obsidian-Graphite Canvas */
+      --bg-canvas: #0b0d12;
+      --bg-editor: #0e1117;
+      --bg-console: #0b0e14;
+      /* 30% Structural Surfaces & Hairlines */
+      --bg-chrome: #10141b;
+      --bg-rail: #0f131a;
+      --bg-surface: #151a23;
+      --bg-surface-hover: #1b222e;
+      --bg-active: #1c2432;
+      --line: rgba(255, 255, 255, 0.075);
+      --line-strong: rgba(255, 255, 255, 0.14);
+      --line-focus: rgba(56, 163, 216, 0.65);
+
+      /* Ink Hierarchy (WCAG AA+ on dark graphite) */
+      --ink-primary: #e8ecf2;
+      --ink-secondary: #a2adbd;
+      --ink-muted: #6e7b8e;
+      --ink-faint: #4b5565;
+
+      /* 10% Calibrated Aerospace Accent & Semantic States */
+      --accent: #38a3d8;
+      --accent-hover: #4db3e6;
+      --accent-soft: rgba(56, 163, 216, 0.12);
+      --accent-ink: #06131c;
+
+      --ok: #34d399;
+      --ok-soft: rgba(52, 211, 153, 0.1);
+      --warn: #fbbf24;
+      --err: #f87171;
+      --err-soft: rgba(248, 113, 113, 0.1);
+
+      /* Syntax Theme (Balanced Precision Dark) */
+      --tok-kw: #c4b5fd;
+      --tok-type: #6cc4ea;
+      --tok-unit: #5eead4;
+      --tok-fn: #f0f4f8;
+      --tok-num: #e8b86d;
+      --tok-str: #86d3a5;
+      --tok-cmt: #5c677a;
+      --tok-op: #8b97a8;
+      --tok-attr: #f3a683;
+
+      /* Typography */
+      --font-ui: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+      --radius-sm: 5px;
+      --radius-md: 7px;
+      --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg-canvas);
+      color: var(--ink-primary);
+      font-family: var(--font-ui);
+      font-size: 14px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    button, select, input {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* Subtle dark scrollbars */
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: #272f3d transparent;
+    }
+    *::-webkit-scrollbar { width: 9px; height: 9px; }
+    *::-webkit-scrollbar-track { background: transparent; }
+    *::-webkit-scrollbar-thumb {
+      background: #232a36;
+      border: 2px solid transparent;
+      background-clip: content-box;
+      border-radius: 99px;
+    }
+    *::-webkit-scrollbar-thumb:hover {
+      background: #343f52;
+      background-clip: content-box;
+    }
+
+    /* ── Top Bar Contract (3 zones, single row, 52px) ── */
+    .topbar {
+      height: 52px;
+      flex-shrink: 0;
+      background: var(--bg-chrome);
+      border-bottom: 1px solid var(--line);
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 32px;
+    }
+
+    .brand {
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: #f4f6fa;
+      white-space: nowrap;
+      flex-shrink: 0;
+      text-decoration: none;
+    }
+
+    .topnav {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      height: 100%;
+    }
+
+    .nav-btn {
+      position: relative;
+      height: 100%;
+      background: transparent;
+      border: none;
+      padding: 0 2px;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      transition: color 140ms var(--ease);
+    }
+
+    .nav-btn:hover { color: var(--ink-primary); }
+    .nav-btn.is-active { color: #f4f6fa; }
+    .nav-btn.is-active::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 2px;
+      background: var(--accent);
+    }
+    .nav-btn:disabled { opacity: 0.5; cursor: wait; }
+
+    .topbar-action {
+      flex-shrink: 0;
+    }
+
+    .btn-primary {
+      height: 34px;
+      padding: 0 16px;
+      background: var(--accent);
+      color: var(--accent-ink);
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: -0.005em;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: background 140ms var(--ease), transform 140ms var(--ease);
+    }
+
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-primary:active { transform: translateY(0.5px); }
+    .btn-primary:disabled { opacity: 0.55; cursor: wait; }
+
+    .btn-primary svg { width: 13px; height: 13px; }
+
+    /* ── Main Shell: Left Rail + Split Workbench ── */
+    .shell {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 218px minmax(0, 1fr);
+    }
+
+    .sidebar {
+      background: var(--bg-rail);
+      border-right: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      min-height: 0;
+    }
+
+    .rail-section {
+      padding: 18px 16px;
+      border-bottom: 1px solid var(--line);
+    }
+    .rail-section:last-child { border-bottom: none; }
+
+    .rail-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      margin-bottom: 10px;
+      letter-spacing: 0.01em;
+    }
+
+    .file-list {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .file-item {
+      width: 100%;
+      background: transparent;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      transition: background 140ms var(--ease), color 140ms var(--ease);
+    }
+
+    .file-item:hover { background: var(--bg-surface); }
+    .file-item.is-active {
+      background: var(--accent-soft);
+    }
+
+    .file-name {
+      font-family: var(--font-mono);
+      font-size: 12.25px;
+      font-weight: 500;
+      color: var(--ink-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .file-item.is-active .file-name { color: #7ed0f6; }
+
+    .file-desc {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Parameters Form */
+    .param-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field-label {
+      font-size: 12px;
+      color: var(--ink-secondary);
+      font-weight: 500;
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      padding: 2px;
+      background: var(--bg-canvas);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      gap: 2px;
+    }
+
+    .seg-btn {
+      height: 28px;
+      background: transparent;
+      border: none;
+      border-radius: 3px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 140ms var(--ease), color 140ms var(--ease);
+    }
+    .seg-btn:hover { color: var(--ink-primary); }
+    .seg-btn.is-active {
+      background: var(--bg-surface-hover);
+      color: var(--ink-primary);
+    }
+
+    .num-input {
+      height: 32px;
+      width: 100%;
+      padding: 0 10px;
+      background: var(--bg-canvas);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink-primary);
+      transition: border-color 140ms var(--ease);
+    }
+    .num-input:hover { border-color: var(--line-strong); }
+    .num-input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .param-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    /* Codegen / Tool Actions */
+    .tool-list {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .tool-btn {
+      width: 100%;
+      height: 33px;
+      padding: 0 10px;
+      background: transparent;
+      border: none;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      cursor: pointer;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      white-space: nowrap;
+      transition: background 140ms var(--ease), color 140ms var(--ease);
+    }
+    .tool-btn:hover {
+      background: var(--bg-surface);
+      color: var(--ink-primary);
+    }
+    .tool-btn.is-active {
+      background: var(--bg-active);
+      color: #f4f6fa;
+    }
+    .tool-btn:disabled { opacity: 0.5; cursor: wait; }
+
+    .tool-ext {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-faint);
+    }
+
+    /* ── Mobile File Strip (Hidden on Desktop) ── */
+    .mobile-bar {
+      display: none;
+      background: var(--bg-rail);
+      border-bottom: 1px solid var(--line);
+      padding: 10px 14px;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .mobile-select {
+      height: 34px;
+      padding: 0 10px;
+      background: var(--bg-canvas);
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      color: var(--ink-primary);
+    }
+
+    /* ── Split Workspace ── */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.14fr) minmax(0, 0.86fr);
+      min-height: 0;
+      min-width: 0;
+    }
+
+    .pane {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      min-width: 0;
+    }
+
+    .pane-editor {
+      border-right: 1px solid var(--line);
+      background: var(--bg-editor);
+    }
+
+    .pane-output {
+      background: var(--bg-console);
+    }
+
+    .pane-bar {
+      height: 42px;
+      flex-shrink: 0;
+      padding: 0 16px;
+      background: var(--bg-chrome);
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .pane-heading {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink-primary);
+    }
+
+    .pane-filename {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--ink-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .pane-meta {
+      font-size: 12px;
+      color: var(--ink-muted);
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .pane-tabs {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      height: 100%;
+    }
+
+    .pane-tab {
+      position: relative;
+      height: 100%;
+      background: transparent;
+      border: none;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      transition: color 140ms var(--ease);
+    }
+    .pane-tab:hover { color: var(--ink-primary); }
+    .pane-tab.is-active { color: var(--ink-primary); }
+    .pane-tab.is-active::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 2px;
+      background: var(--accent);
+    }
+
+    .ghost-btn {
+      height: 26px;
+      padding: 0 9px;
+      background: transparent;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: border-color 140ms var(--ease), color 140ms var(--ease), background 140ms var(--ease);
+    }
+    .ghost-btn:hover {
+      border-color: var(--line-strong);
+      color: var(--ink-primary);
+      background: var(--bg-surface);
+    }
+
+    .state-label {
+      font-size: 12px;
+      font-weight: 500;
+      white-space: nowrap;
+      color: var(--ink-muted);
+    }
+    .state-label.is-ok { color: var(--ok); }
+    .state-label.is-err { color: var(--err); }
+    .state-label.is-run { color: var(--accent); }
+
+    /* ── Syntax-Highlighted Code Editor ── */
+    .editor-shell {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      background: var(--bg-editor);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .gutter {
+      width: 46px;
+      flex-shrink: 0;
+      padding: 16px 10px 24px 0;
+      background: #0c0f15;
+      border-right: 1px solid rgba(255, 255, 255, 0.05);
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      line-height: 1.65;
+      color: var(--ink-faint);
+      text-align: right;
+      user-select: none;
+      overflow: hidden;
+      font-variant-numeric: tabular-nums;
+      white-space: pre;
+    }
+
+    .code-stage {
+      position: relative;
+      flex: 1;
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .code-layer,
+    .code-input {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      padding: 16px 18px 40px 14px;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      line-height: 1.65;
+      letter-spacing: 0;
+      tab-size: 4;
+      white-space: pre;
+      overflow-wrap: normal;
+      word-break: normal;
+      border: none;
+      background: transparent;
+      overflow: auto;
+    }
+
+    .code-layer {
+      pointer-events: none;
+      color: #d7dee8;
+    }
+
+    .code-input {
+      color: transparent;
+      caret-color: var(--accent);
+      resize: none;
+      outline: none;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .code-input::selection {
+      background: rgba(56, 163, 216, 0.28);
+    }
+
+    /* Syntax tokens */
+    .tk-kw { color: var(--tok-kw); font-weight: 500; }
+    .tk-type { color: var(--tok-type); }
+    .tk-unit { color: var(--tok-unit); }
+    .tk-fn { color: var(--tok-fn); font-weight: 500; }
+    .tk-num { color: var(--tok-num); }
+    .tk-str { color: var(--tok-str); }
+    .tk-cmt { color: var(--tok-cmt); font-style: italic; }
+    .tk-op { color: var(--tok-op); }
+    .tk-attr { color: var(--tok-attr); }
+
+    /* Editor footer */
+    .editor-status {
+      height: 30px;
+      flex-shrink: 0;
+      padding: 0 16px;
+      border-top: 1px solid var(--line);
+      background: var(--bg-chrome);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ── Output & Telemetry Pane ── */
+    .inspector-body {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Run Telemetry Summary Strip (Single elevation, hairline separated) */
+    .metrics-strip {
+      display: none;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      border-bottom: 1px solid var(--line);
+      background: #0e1219;
+      flex-shrink: 0;
+    }
+    .metrics-strip.is-visible { display: grid; }
+
+    .metric-cell {
+      padding: 12px 16px;
+      border-right: 1px solid var(--line);
+      min-width: 0;
+    }
+    .metric-cell:last-child { border-right: none; }
+
+    .metric-label {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      margin-bottom: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .metric-value {
+      font-family: var(--font-mono);
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink-primary);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .metric-unit {
+      font-size: 11px;
+      font-weight: 400;
+      color: var(--ink-muted);
+      margin-left: 3px;
+    }
+
+    .view-panel {
+      display: none;
+      flex: 1;
+      min-height: 0;
+      flex-direction: column;
+    }
+    .view-panel.is-active { display: flex; }
+
+    .gutter-num {
+      padding-right: 10px;
+      height: 20.625px;
+      line-height: 20.625px;
+    }
+    .gutter-num.is-err {
+      color: var(--err);
+      background: rgba(248, 113, 113, 0.14);
+    }
+
+    .gutter {
+      width: 46px;
+      flex-shrink: 0;
+      padding: 16px 0 24px 0;
+      background: #0c0f15;
+      border-right: 1px solid rgba(255, 255, 255, 0.05);
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      line-height: 20.625px;
+      color: var(--ink-faint);
+      text-align: right;
+      user-select: none;
+      overflow: hidden;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .console-scroll {
+      flex: 1;
+      min-height: 0;
+      overflow: auto;
+      padding: 18px 20px 28px;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      line-height: 1.65;
+      font-variant-numeric: tabular-nums;
+      color: #ced6e2;
+      white-space: pre;
+    }
+
+    .console-scroll.is-diags {
+      padding: 0;
+      white-space: normal;
+      font-family: var(--font-ui);
+    }
+
+    /* Ariadne-style flat diagnostic blocks */
+    .diag-notice {
+      padding: 12px 18px;
+      background: rgba(56, 163, 216, 0.07);
+      border-bottom: 1px solid var(--line);
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .diag-link-btn {
+      background: transparent;
+      border: none;
+      color: #6cc4ea;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      padding: 0;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      white-space: nowrap;
+    }
+    .diag-link-btn:hover { color: #9ad8f4; }
+
+    .diag-card {
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .diag-head {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 13.5px;
+      line-height: 1.45;
+    }
+
+    .diag-code {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--err);
+      flex-shrink: 0;
+    }
+    .diag-card.is-warn .diag-code { color: var(--warn); }
+
+    .diag-title {
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .diag-loc {
+      background: transparent;
+      border: none;
+      padding: 0;
+      font-family: var(--font-mono);
+      font-size: 11.75px;
+      color: var(--ink-muted);
+      cursor: pointer;
+      text-align: left;
+      align-self: flex-start;
+      transition: color 140ms var(--ease);
+    }
+    .diag-loc:hover { color: #6cc4ea; text-decoration: underline; text-underline-offset: 2px; }
+
+    .diag-frame {
+      background: #090c11;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.6;
+      overflow-x: auto;
+      white-space: pre;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .diag-src-line { color: #dde3ed; }
+    .diag-gutter { color: var(--ink-faint); user-select: none; }
+    .diag-caret-primary { color: var(--err); font-weight: 600; }
+    .diag-caret-secondary { color: #6cc4ea; }
+    .diag-msg-primary { color: #fca5a5; }
+    .diag-msg-secondary { color: #93c5fd; }
+
+    .diag-help {
+      font-size: 12.25px;
+      color: var(--ink-secondary);
+      line-height: 1.5;
+    }
+    .diag-help strong {
+      color: #6cc4ea;
+      font-weight: 600;
+    }
+
+    /* Styled semantic output lines */
+    .out-ok-head { color: var(--ok); font-weight: 500; }
+    .out-err-head { color: var(--err); font-weight: 500; }
+    .out-warn-head { color: var(--warn); font-weight: 500; }
+    .out-key { color: var(--ink-muted); }
+    .out-sym { color: var(--ink-primary); font-weight: 500; }
+    .out-type { color: var(--tok-type); }
+    .out-dim { color: var(--tok-unit); }
+    .out-num { color: var(--tok-num); }
+    .out-pass { color: var(--ok); font-weight: 600; }
+    .out-fail { color: var(--err); font-weight: 600; }
+    .out-note { color: var(--ink-muted); font-style: italic; }
+
+    .console-empty {
+      color: var(--ink-muted);
+      font-family: var(--font-ui);
+      font-size: 13.5px;
+      line-height: 1.6;
+      max-width: 44ch;
+    }
+
+    /* Trajectory Panel */
+    .chart-tray {
+      display: none;
+      flex-shrink: 0;
+      border-top: 1px solid var(--line);
+      background: #0d1017;
+      padding: 14px 18px 16px;
+    }
+    .chart-tray.is-visible { display: block; }
+
+    .chart-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .chart-title {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .chart-legend {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 11.5px;
+      font-family: var(--font-mono);
+      color: var(--ink-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .legend-swatch {
+      width: 10px;
+      height: 2px;
+      border-radius: 1px;
+      display: inline-block;
+    }
+
+    .canvas-frame {
+      position: relative;
+      width: 100%;
+      height: 185px;
+      background: #0a0d13;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+    }
+
+    .canvas-frame.is-tall {
+      height: 360px;
+    }
+
+    canvas.telemetry-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: crosshair;
+    }
+
+    .chart-tooltip {
+      position: absolute;
+      top: 10px;
+      right: 12px;
+      padding: 6px 10px;
+      background: rgba(16, 20, 27, 0.92);
+      border: 1px solid var(--line-strong);
+      border-radius: 4px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      line-height: 1.5;
+      color: var(--ink-primary);
+      font-variant-numeric: tabular-nums;
+      pointer-events: none;
+      display: none;
+    }
+    .chart-tooltip.is-visible { display: block; }
+
+    .traj-full-wrap {
+      padding: 16px 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow: auto;
+      flex: 1;
+    }
+
+    .sim-viewport-frame {
+      position: relative;
+      width: 100%;
+      height: 270px;
+      flex-shrink: 0;
+      background: radial-gradient(circle at 50% 10%, #121826 0%, #090c12 72%);
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+    }
+
+    canvas.flight-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .playback-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px;
+      background: var(--bg-chrome);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      flex-shrink: 0;
+      flex-wrap: wrap;
+    }
+
+    .pb-btn {
+      height: 28px;
+      padding: 0 11px;
+      background: var(--bg-surface);
+      border: 1px solid var(--line-strong);
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-primary);
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 140ms var(--ease), border-color 140ms var(--ease);
+    }
+    .pb-btn:hover { background: var(--bg-surface-hover); border-color: rgba(56, 163, 216, 0.5); }
+    .pb-btn.is-playing { border-color: var(--accent); color: #7ed0f6; }
+
+    .pb-scrub {
+      flex: 1;
+      min-width: 120px;
+      height: 4px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .pb-time {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--ink-secondary);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .pb-speeds {
+      display: inline-flex;
+      padding: 2px;
+      background: var(--bg-canvas);
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      gap: 2px;
+    }
+
+    .pb-spd {
+      height: 22px;
+      padding: 0 7px;
+      background: transparent;
+      border: none;
+      border-radius: 3px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-muted);
+      cursor: pointer;
+    }
+    .pb-spd:hover { color: var(--ink-primary); }
+    .pb-spd.is-active { background: var(--bg-surface-hover); color: var(--ink-primary); }
+
+    .traj-chart-frame {
+      position: relative;
+      width: 100%;
+      height: 195px;
+      flex-shrink: 0;
+      background: #0a0d13;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+    }
+
+    .traj-empty {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 32px;
+      text-align: center;
+      color: var(--ink-muted);
+    }
+
+    .traj-empty-title {
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .traj-empty-desc {
+      font-size: 13px;
+      max-width: 36ch;
+      line-height: 1.55;
+    }
+
+    .traj-stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      background: #0e1219;
+      flex-shrink: 0;
+    }
+    .traj-stats .metric-cell { padding: 10px 14px; }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1060px) {
+      .shell { grid-template-columns: minmax(0, 1fr); }
+      .sidebar { display: none; }
+      .mobile-bar { display: flex; }
+    }
+
+    @media (max-width: 820px) {
+      .topbar { gap: 12px; padding: 0 14px; }
+      .topnav { gap: 14px; }
+      .nav-btn { font-size: 12.5px; }
+      .workspace {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: 1fr 1fr;
+      }
+      .pane-editor {
+        border-right: none;
+        border-bottom: 1px solid var(--line);
+      }
+      .metrics-strip,
+      .traj-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .metric-cell { border-bottom: 1px solid var(--line); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/">AeroTick Studio</a>
+
+    <nav class="topnav" aria-label="Compiler actions">
+      <button type="button" class="nav-btn is-active" data-cmd="check">Check Units</button>
+      <button type="button" class="nav-btn" data-cmd="test">Test Suite</button>
+      <button type="button" class="nav-btn" data-cmd="bench">Benchmark</button>
+      <button type="button" class="nav-btn" data-cmd="replay">Replay</button>
+    </nav>
+
+    <div class="topbar-action">
+      <button type="button" class="btn-primary" data-cmd="run" id="runBtn">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+          <path d="M4.2 2.4a.6.6 0 0 1 .62-.03l8.4 4.9a.6.6 0 0 1 0 1.04l-8.4 4.9A.6.6 0 0 1 3.9 12.7V2.9a.6.6 0 0 1 .3-.5Z"/>
+        </svg>
+        <span>Run Simulation</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="mobile-bar">
+    <select id="mobileFileSelect" class="mobile-select" aria-label="Select example file">
+      <option value="rocket_6dof.aero">rocket_6dof.aero</option>
+      <option value="quadcopter_pid.aero">quadcopter_pid.aero</option>
+      <option value="reference_body.aero">reference_body.aero</option>
+      <option value="invalid_physics.aero">invalid_physics.aero</option>
+    </select>
+    <button type="button" class="ghost-btn" data-cmd="emit-ir">MIR</button>
+    <button type="button" class="ghost-btn" data-cmd="emit-ir" data-llvm="1">LLVM IR</button>
+    <button type="button" class="ghost-btn" data-cmd="emit-rust">Rust Module</button>
+    <button type="button" class="ghost-btn" data-cmd="emit-header">C11 Header</button>
+    <button type="button" class="ghost-btn" data-cmd="fmt">Format</button>
+  </div>
+
+  <div class="shell">
+    <aside class="sidebar" aria-label="Project explorer and configuration">
+      <section class="rail-section">
+        <h2 class="rail-title">Examples</h2>
+        <div class="file-list" id="fileList">
+          <button type="button" class="file-item is-active" data-file="rocket_6dof.aero">
+            <span class="file-name">rocket_6dof.aero</span>
+            <span class="file-desc">6-DoF ascent and drag</span>
+          </button>
+          <button type="button" class="file-item" data-file="quadcopter_pid.aero">
+            <span class="file-name">quadcopter_pid.aero</span>
+            <span class="file-desc">Hover PID controller</span>
+          </button>
+          <button type="button" class="file-item" data-file="reference_body.aero">
+            <span class="file-name">reference_body.aero</span>
+            <span class="file-desc">SoA layout baseline</span>
+          </button>
+          <button type="button" class="file-item" data-file="invalid_physics.aero">
+            <span class="file-name">invalid_physics.aero</span>
+            <span class="file-desc">Dimensional error checks</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="rail-section">
+        <h2 class="rail-title">Simulation</h2>
+        <div class="param-stack">
+          <div class="field">
+            <span class="field-label">Numeric precision</span>
+            <div class="segmented" role="group" aria-label="Numeric precision">
+              <button type="button" class="seg-btn is-active" id="modeF64" data-precision="float64">Float64</button>
+              <button type="button" class="seg-btn" id="modeQ32" data-precision="fixed64">Q32.32</button>
+            </div>
+          </div>
+
+          <div class="param-row">
+            <label class="field">
+              <span class="field-label">Ticks</span>
+              <input class="num-input" type="number" id="ticksInput" value="1000" min="1" max="50000">
+            </label>
+            <label class="field">
+              <span class="field-label">Entities</span>
+              <input class="num-input" type="number" id="entitiesInput" value="64" min="1" max="2000">
+            </label>
+          </div>
+
+          <label class="field">
+            <span class="field-label">Time step (s)</span>
+            <input class="num-input" type="number" id="dtInput" value="0.01" step="0.001" min="0.0001">
+          </label>
+        </div>
+      </section>
+
+      <section class="rail-section">
+        <h2 class="rail-title">Outputs &amp; Tools</h2>
+        <div class="tool-list">
+          <button type="button" class="tool-btn" data-cmd="emit-ir">
+            <span>Inspect MIR</span>
+            <span class="tool-ext">.mir</span>
+          </button>
+          <button type="button" class="tool-btn" data-cmd="emit-ir" data-llvm="1">
+            <span>Emit LLVM IR</span>
+            <span class="tool-ext">.ll</span>
+          </button>
+          <button type="button" class="tool-btn" data-cmd="emit-rust">
+            <span>Rust Module</span>
+            <span class="tool-ext">.rs</span>
+          </button>
+          <button type="button" class="tool-btn" data-cmd="emit-header">
+            <span>C11 Header</span>
+            <span class="tool-ext">.h</span>
+          </button>
+          <button type="button" class="tool-btn" data-cmd="fmt">
+            <span>Format Source</span>
+            <span class="tool-ext">.aero</span>
+          </button>
+        </div>
+      </section>
+    </aside>
+
+    <main class="workspace">
+      <section class="pane pane-editor" aria-label="Source editor">
+        <div class="pane-bar">
+          <div class="pane-heading">
+            <span class="pane-filename" id="fileLabel">rocket_6dof.aero</span>
+          </div>
+          <div class="pane-meta">
+            <span>AeroTick DSL</span>
+            <span aria-hidden="true">·</span>
+            <button type="button" class="ghost-btn" data-cmd="fmt">Format</button>
+          </div>
+        </div>
+
+        <div class="editor-shell">
+          <div class="gutter" id="lineGutter" aria-hidden="true">1</div>
+          <div class="code-stage">
+            <pre class="code-layer" id="highlightLayer" aria-hidden="true"></pre>
+            <textarea
+              id="codeEditor"
+              class="code-input"
+              spellcheck="false"
+              autocomplete="off"
+              autocorrect="off"
+              autocapitalize="off"
+              aria-label="AeroTick source code"
+            ></textarea>
+          </div>
+        </div>
+
+        <div class="editor-status">
+          <span id="cursorStatus">Line 1, Col 1</span>
+          <span id="lineCountStatus">0 lines · Ctrl+Enter to run</span>
+        </div>
+      </section>
+
+      <section class="pane pane-output" aria-label="Compiler and telemetry inspector">
+        <div class="pane-bar">
+          <div class="pane-tabs" role="tablist">
+            <button type="button" class="pane-tab is-active" role="tab" aria-selected="true" data-tab="output" id="tabOutput">Output</button>
+            <button type="button" class="pane-tab" role="tab" aria-selected="false" data-tab="trajectory" id="tabTrajectory">Trajectory</button>
+          </div>
+          <div class="pane-meta">
+            <span class="state-label" id="statusLabel">Ready</span>
+            <button type="button" class="ghost-btn" id="copyBtn">Copy</button>
+          </div>
+        </div>
+
+        <div class="inspector-body">
+          <div class="metrics-strip" id="metricsStrip">
+            <div class="metric-cell">
+              <div class="metric-label">Sim time</div>
+              <div class="metric-value" id="mSimTime">—</div>
+            </div>
+            <div class="metric-cell">
+              <div class="metric-label">Elapsed</div>
+              <div class="metric-value" id="mElapsed">—</div>
+            </div>
+            <div class="metric-cell">
+              <div class="metric-label">Entities</div>
+              <div class="metric-value" id="mEntities">—</div>
+            </div>
+            <div class="metric-cell">
+              <div class="metric-label">State hash</div>
+              <div class="metric-value" id="mHash">—</div>
+            </div>
+          </div>
+
+          <div class="view-panel is-active" id="panelOutput" role="tabpanel">
+            <div class="console-scroll" id="outputConsole">
+              <div class="console-empty">Select a compiler action or run a simulation to inspect SI dimensional checks, SoA layouts, generated IR, and deterministic state hashes.</div>
+            </div>
+
+            <div class="chart-tray" id="chartTray">
+              <div class="chart-head">
+                <span class="chart-title">Entity 0 vertical trajectory</span>
+                <div class="chart-legend">
+                  <span class="legend-item"><span class="legend-swatch" style="background:#38a3d8"></span>Position (m)</span>
+                  <span class="legend-item"><span class="legend-swatch" style="background:#34d399"></span>Velocity (m/s)</span>
+                </div>
+              </div>
+              <div class="canvas-frame">
+                <canvas id="telemetryCanvas" class="telemetry-canvas"></canvas>
+                <div class="chart-tooltip" id="chartTooltip"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="view-panel" id="panelTrajectory" role="tabpanel">
+            <div class="traj-empty" id="trajEmpty">
+              <div class="traj-empty-title">No trajectory recorded</div>
+              <div class="traj-empty-desc">Run a simulation on a model with position or altitude state to inspect time-series position and velocity curves.</div>
+              <button type="button" class="btn-primary" id="trajRunBtn">Run Simulation</button>
+            </div>
+            <div class="traj-full-wrap" id="trajFullWrap" style="display:none">
+              <div class="chart-head" style="margin-bottom:0">
+                <span class="chart-title" id="trajTitle">Entity 0 flight viewport</span>
+                <div class="chart-legend" id="trajLegend">
+                  <span class="legend-item"><span class="legend-swatch" style="background:#38a3d8"></span>Position Y (m)</span>
+                  <span class="legend-item"><span class="legend-swatch" style="background:#34d399"></span>Velocity Vy (m/s)</span>
+                </div>
+              </div>
+
+              <div class="sim-viewport-frame">
+                <canvas id="flightCanvas" class="flight-canvas"></canvas>
+              </div>
+
+              <div class="playback-bar">
+                <button type="button" class="pb-btn is-playing" id="playPauseBtn">Pause</button>
+                <button type="button" class="pb-btn" id="resetAnimBtn">Reset</button>
+                <input type="range" class="pb-scrub" id="simScrubber" min="0" max="100" value="0" aria-label="Simulation timeline scrubber">
+                <span class="pb-time" id="pbTime">0.00 / 0.00 s</span>
+                <div class="pb-speeds" role="group" aria-label="Playback speed">
+                  <button type="button" class="pb-spd" data-spd="0.5">0.5×</button>
+                  <button type="button" class="pb-spd is-active" data-spd="1">1×</button>
+                  <button type="button" class="pb-spd" data-spd="2">2×</button>
+                </div>
+              </div>
+
+              <div class="traj-stats" id="trajStats">
+                <div class="metric-cell">
+                  <div class="metric-label">Peak altitude</div>
+                  <div class="metric-value" id="tPeakAlt">—</div>
+                </div>
+                <div class="metric-cell">
+                  <div class="metric-label">Final altitude</div>
+                  <div class="metric-value" id="tFinalAlt">—</div>
+                </div>
+                <div class="metric-cell">
+                  <div class="metric-label">Peak speed</div>
+                  <div class="metric-value" id="tPeakSpeed">—</div>
+                </div>
+                <div class="metric-cell">
+                  <div class="metric-label" id="tFourthLabel">Duration</div>
+                  <div class="metric-value" id="tDuration">—</div>
+                </div>
+              </div>
+
+              <div class="traj-chart-frame">
+                <canvas id="telemetryCanvasFull" class="telemetry-canvas"></canvas>
+                <div class="chart-tooltip" id="chartTooltipFull"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const editor = document.getElementById("codeEditor");
+    const highlightLayer = document.getElementById("highlightLayer");
+    const gutter = document.getElementById("lineGutter");
+    const outputEl = document.getElementById("outputConsole");
+    const statusLabel = document.getElementById("statusLabel");
+    const fileLabel = document.getElementById("fileLabel");
+    const mobileFileSelect = document.getElementById("mobileFileSelect");
+    const cursorStatus = document.getElementById("cursorStatus");
+    const lineCountStatus = document.getElementById("lineCountStatus");
+    const metricsStrip = document.getElementById("metricsStrip");
+    const chartTray = document.getElementById("chartTray");
+    const canvasMini = document.getElementById("telemetryCanvas");
+    const tooltipMini = document.getElementById("chartTooltip");
+    const canvasFull = document.getElementById("telemetryCanvasFull");
+    const tooltipFull = document.getElementById("chartTooltipFull");
+    const trajEmpty = document.getElementById("trajEmpty");
+    const trajFullWrap = document.getElementById("trajFullWrap");
+    const copyBtn = document.getElementById("copyBtn");
+
+    let currentFile = "rocket_6dof.aero";
+    let fixed64Mode = false;
+    let lastRawOutput = "";
+    let lastHistory = null;
+    let activeCmdKey = "check";
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    // Single-pass syntax highlighter for .aero DSL (never corrupts HTML tags)
+    const AERO_TOKEN_RE = /\/\/[^\n]*|\/\*[\s\S]*?\*\/|"(?:\\.|[^"\\])*"|\b(?:unit|const|fn|pure|state|system|step|let|mut|return|if|else|for|in|while|test|assert|assert_eq|assert_near|true|false|soa|import|struct|type)\b|\b(?:Vec3|Vec2|Vec4|Quat|Mat3|Mat4|Scalar|f64|f32|i64|i32|bool|usize)\b|\b\d+(?:\.\d+)?(?:[eE][+-]?\d+)?\b|\b(?:kg|km|cm|mm|ms|rad|deg|rpm|kN|MPa|bar|atm|Hz|g0|kn|ft|in|mol|cd|Pa|m|s|g|A|K|N|J|W)\b|[=+\-*/<>!&|:;,\.\(\)\{\}\[\]]+/g;
+
+    const KEYWORDS = new Set([
+      "unit","const","fn","pure","state","system","step","let","mut","return",
+      "if","else","for","in","while","test","assert","assert_eq","assert_near",
+      "true","false","soa","import","struct","type"
+    ]);
+    const TYPES = new Set([
+      "Vec3","Vec2","Vec4","Quat","Mat3","Mat4","Scalar","f64","f32","i64","i32","bool","usize"
+    ]);
+    const UNITS = new Set([
+      "kg","km","cm","mm","ms","rad","deg","rpm","kN","MPa","bar","atm","Hz",
+      "g0","kn","ft","in","mol","cd","Pa","m","s","g","A","K","N","J","W"
+    ]);
+
+    function highlightAero(code) {
+      let out = "";
+      let lastIdx = 0;
+      AERO_TOKEN_RE.lastIndex = 0;
+      let match;
+      while ((match = AERO_TOKEN_RE.exec(code)) !== null) {
+        if (match.index > lastIdx) {
+          out += escapeHtml(code.slice(lastIdx, match.index));
+        }
+        const tok = match[0];
+        const esc = escapeHtml(tok);
+        if (tok.startsWith("//") || tok.startsWith("/*")) {
+          out += `<span class="tk-cmt">${esc}</span>`;
+        } else if (tok.startsWith('"')) {
+          out += `<span class="tk-str">${esc}</span>`;
+        } else if (KEYWORDS.has(tok)) {
+          out += `<span class="tk-kw">${esc}</span>`;
+        } else if (TYPES.has(tok)) {
+          out += `<span class="tk-type">${esc}</span>`;
+        } else if (UNITS.has(tok)) {
+          out += `<span class="tk-unit">${esc}</span>`;
+        } else if (/^\d/.test(tok)) {
+          out += `<span class="tk-num">${esc}</span>`;
+        } else if (/^[=+\-*/<>!&|]+$/.test(tok)) {
+          out += `<span class="tk-op">${esc}</span>`;
+        } else {
+          out += esc;
+        }
+        lastIdx = match.index + tok.length;
+      }
+      if (lastIdx < code.length) {
+        out += escapeHtml(code.slice(lastIdx));
+      }
+      if (code.endsWith("\n")) out += "\n";
+      return out;
+    }
+
+    function highlightIr(code) {
+      return code
+        .split("\n")
+        .map((line) => {
+          const esc = escapeHtml(line);
+          if (/^\s*(;|\/\/\/|\/\/!|\/\/|#\[|#\!\[|\/\*|\*)/.test(line)) {
+            return `<span class="tk-cmt">${esc}</span>`;
+          }
+          if (/^\s*(define|declare|fn|system|void|typedef|struct|_Static_assert|pub|impl)\b/.test(line)) {
+            return esc
+              .replace(/\b(define|declare|void|typedef|struct|_Static_assert|double|float|i32|i64|f64|f32|usize|bool|ptr|const|static|inline|align|pub|impl|fn|mut)\b/g, '<span class="tk-kw">$1</span>')
+              .replace(/(@[\w.]+|%[\w.]+|&apos;[a-z_]+|'[a-z_]+)/g, '<span class="tk-type">$1</span>');
+          }
+          return esc
+            .replace(/(@[\w.]+|%[\w.]+)/g, '<span class="tk-type">$1</span>')
+            .replace(/\b(load|store|ret|br|call|fadd|fsub|fmul|fdiv|fneg|getelementptr|alloca|phi|icmp|fcmp|select|pub|let|mut|const|impl|fn|debug_assert|f64|f32|i64|usize|bool)\b/g, '<span class="tk-kw">$1</span>')
+            .replace(/(-?\b\d+(?:\.\d+)?(?:[eE][+-]?\d+)?\b)/g, '<span class="tk-num">$1</span>');
+        })
+        .join("\n");
+    }
+
+    function formatConsoleOutput(text, command, success) {
+      if (command === "emit-ir" || command === "emit-header" || command === "emit-rust") {
+        return highlightIr(text);
+      }
+      return text
+        .split("\n")
+        .map((line) => {
+          const esc = escapeHtml(line);
+          if (!success) {
+            if (/^\[E\d{4}\]/.test(line)) {
+              return `<span class="out-err-head">${esc}</span>`;
+            }
+            if (/^\s*\|\s*\^+/.test(line)) {
+              return `<span class="out-err-head">${esc}</span>`;
+            }
+            if (/^\s*,\-\[|\s*`\-+/.test(line)) {
+              return `<span class="out-key">${esc}</span>`;
+            }
+          }
+          if (/^Checked '/.test(line)) {
+            return `<span class="out-ok-head">${esc}</span>`;
+          }
+          if (/\[PASS\]/.test(line)) {
+            return esc.replace("[PASS]", '<span class="out-pass">[PASS]</span>');
+          }
+          if (/\[FAIL\]/.test(line)) {
+            return esc.replace("[FAIL]", '<span class="out-fail">[FAIL]</span>');
+          }
+          if (/^test result:/.test(line)) {
+            return `<span class="${success ? "out-ok-head" : "out-err-head"}">${esc}</span>`;
+          }
+          if (/^Note:/.test(line)) {
+            return `<span class="out-note">${esc}</span>`;
+          }
+          if (/^\s+opt\b/.test(line)) {
+            return esc
+              .replace(/^(\s+)(opt)\b/, '$1<span class="out-type">$2</span>')
+              .replace(/(=>)/g, '<span class="tk-op">$1</span>')
+              .replace(/(100\.0% util)/g, '<span class="out-pass">$1</span>');
+          }
+          if (/^\s+(unit|const|state|pure fn|system|test|let|soa)\b/.test(line)) {
+            return esc
+              .replace(/^(\s+)(unit|const|state|pure fn|system|test|let|soa)\b/, '$1<span class="tk-kw">$2</span>')
+              .replace(/(=>)/g, '<span class="tk-op">$1</span>')
+              .replace(/(\b\d+(?:\.\d+)?\s*(?:bytes\/entity|B pad|%|x64B|fields|scale))/g, '<span class="out-num">$1</span>');
+          }
+          const kv = line.match(/^([a-z0-9_\[\]\. ]+:)(\s+)(.+)$/i);
+          if (kv && kv[1].trim().length <= 18) {
+            return `<span class="out-key">${escapeHtml(kv[1])}</span>${escapeHtml(kv[2])}<span class="out-sym">${escapeHtml(kv[3])}</span>`;
+          }
+          if (/^\[W\d{4}\]/.test(line)) {
+            return `<span class="out-warn-head">${esc}</span>`;
+          }
+          return esc;
+        })
+        .join("\n");
+    }
+
+    let errorLines = new Set();
+
+    function renderGutter(count) {
+      const html = new Array(count);
+      for (let i = 1; i <= count; i++) {
+        const cls = errorLines.has(i) ? "gutter-num is-err" : "gutter-num";
+        html[i - 1] = `<div class="${cls}">${i}</div>`;
+      }
+      gutter.innerHTML = html.join("");
+    }
+
+    function jumpToLineCol(line, col) {
+      const rows = editor.value.split("\n");
+      const targetLine = Math.max(1, Math.min(rows.length, line));
+      let offset = 0;
+      for (let i = 0; i < targetLine - 1; i++) offset += rows[i].length + 1;
+      offset += Math.max(0, Math.min(rows[targetLine - 1].length, col - 1));
+      editor.focus();
+      editor.setSelectionRange(offset, offset);
+      const lineHeight = 20.625;
+      editor.scrollTop = Math.max(0, (targetLine - 4) * lineHeight);
+      syncScroll();
+      updateCursorPos();
+    }
+
+    function renderDiagnosticsHtml(diags, filename) {
+      const isFixture = filename === "invalid_physics.aero";
+      const count = diags.filter((d) => d.severity === "error").length;
+      let html = "";
+      if (isFixture && count > 0) {
+        html += `<div class="diag-notice"><span>Showing ${count} intentional compile-fail diagnostics for this test fixture.</span><button type="button" class="diag-link-btn" data-jump-file="rocket_6dof.aero">Open rocket_6dof.aero</button></div>`;
+      }
+      for (const d of diags) {
+        const cardCls = d.severity === "warning" ? "diag-card is-warn" : "diag-card";
+        html += `<article class="${cardCls}">`;
+        html += `<div class="diag-head"><span class="diag-code">[${escapeHtml(d.code)}]</span><span class="diag-title">${escapeHtml(d.title)}</span></div>`;
+        html += `<button type="button" class="diag-loc" data-line="${d.line}" data-col="${d.col}">${escapeHtml(d.filename)}:${d.line}:${d.col}</button>`;
+        if (d.labels && d.labels.length > 0) {
+          let frame = "";
+          let lastLine = -1;
+          for (const lbl of d.labels) {
+            const lineNo = String(lbl.line).padStart(3, " ");
+            if (lbl.line !== lastLine) {
+              frame += `<span class="diag-gutter">${lineNo} | </span><span class="diag-src-line">${escapeHtml(lbl.lineText)}</span>\n`;
+              lastLine = lbl.line;
+            }
+            const pad = " ".repeat(Math.max(0, lbl.col - 1));
+            const markChar = lbl.isPrimary ? "^" : "-";
+            const mark = markChar.repeat(Math.max(1, lbl.width));
+            const cCls = lbl.isPrimary ? "diag-caret-primary" : "diag-caret-secondary";
+            const mCls = lbl.isPrimary ? "diag-msg-primary" : "diag-msg-secondary";
+            frame += `<span class="diag-gutter">    | </span>${pad}<span class="${cCls}">${mark}</span> <span class="${mCls}">${escapeHtml(lbl.message)}</span>\n`;
+          }
+          html += `<div class="diag-frame">${frame.trimEnd()}</div>`;
+        }
+        if (d.help) {
+          html += `<div class="diag-help"><strong>Help:</strong> ${escapeHtml(d.help)}</div>`;
+        }
+        html += `</article>`;
+      }
+      return html;
+    }
+
+    function syncEditorVisuals() {
+      const code = editor.value;
+      highlightLayer.innerHTML = highlightAero(code);
+      const count = code.split("\n").length;
+      renderGutter(count);
+      lineCountStatus.textContent = `${count} line${count === 1 ? "" : "s"} · Ctrl+Enter to run`;
+    }
+
+    function syncScroll() {
+      highlightLayer.scrollTop = editor.scrollTop;
+      highlightLayer.scrollLeft = editor.scrollLeft;
+      gutter.scrollTop = editor.scrollTop;
+    }
+
+    function updateCursorPos() {
+      const pos = editor.selectionStart || 0;
+      const before = editor.value.slice(0, pos);
+      const parts = before.split("\n");
+      cursorStatus.textContent = `Line ${parts.length}, Col ${parts[parts.length - 1].length + 1}`;
+    }
+
+    editor.addEventListener("input", () => {
+      syncEditorVisuals();
+      updateCursorPos();
+    });
+    editor.addEventListener("scroll", syncScroll);
+    editor.addEventListener("click", updateCursorPos);
+    editor.addEventListener("keyup", updateCursorPos);
+    editor.addEventListener("keydown", (e) => {
+      if (e.key === "Tab") {
+        e.preventDefault();
+        const start = editor.selectionStart;
+        const end = editor.selectionEnd;
+        editor.value = editor.value.slice(0, start) + "    " + editor.value.slice(end);
+        editor.selectionStart = editor.selectionEnd = start + 4;
+        syncEditorVisuals();
+        updateCursorPos();
+      } else if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
+        e.preventDefault();
+        runAction("run");
+      } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "s") {
+        e.preventDefault();
+        runAction("check");
+      }
+    });
+
+    // Precision segmented toggle
+    document.querySelectorAll("[data-precision]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        fixed64Mode = btn.getAttribute("data-precision") === "fixed64";
+        document.getElementById("modeF64").classList.toggle("is-active", !fixed64Mode);
+        document.getElementById("modeQ32").classList.toggle("is-active", fixed64Mode);
+      });
+    });
+
+    // Inspector Tabs
+    function switchTab(name) {
+      const isOut = name === "output";
+      document.getElementById("tabOutput").classList.toggle("is-active", isOut);
+      document.getElementById("tabOutput").setAttribute("aria-selected", String(isOut));
+      document.getElementById("tabTrajectory").classList.toggle("is-active", !isOut);
+      document.getElementById("tabTrajectory").setAttribute("aria-selected", String(!isOut));
+      document.getElementById("panelOutput").classList.toggle("is-active", isOut);
+      document.getElementById("panelTrajectory").classList.toggle("is-active", !isOut);
+      if (!isOut && lastHistory) {
+        requestAnimationFrame(() => {
+          drawFlightViewport(lastHistory, lastTelemetry, playbackProgress);
+          drawPlot(canvasFull, tooltipFull, lastHistory, null, playbackProgress);
+        });
+      }
+    }
+
+    document.querySelectorAll(".pane-tab").forEach((tab) => {
+      tab.addEventListener("click", () => switchTab(tab.getAttribute("data-tab")));
+    });
+
+    // Copy button
+    copyBtn.addEventListener("click", async () => {
+      if (!lastRawOutput) return;
+      try {
+        await navigator.clipboard.writeText(lastRawOutput);
+        copyBtn.textContent = "Copied";
+        setTimeout(() => { copyBtn.textContent = "Copy"; }, 1200);
+      } catch {
+        copyBtn.textContent = "Error";
+        setTimeout(() => { copyBtn.textContent = "Copy"; }, 1200);
+      }
+    });
+
+    // Active highlight helper for nav/tool commands
+    function setActiveCommand(key) {
+      activeCmdKey = key;
+      document.querySelectorAll("[data-cmd]").forEach((el) => {
+        if (el.classList.contains("btn-primary")) return;
+        const cmd = el.getAttribute("data-cmd");
+        const isLlvm = el.getAttribute("data-llvm") === "1";
+        const k = isLlvm ? "emit-ir-llvm" : cmd;
+        el.classList.toggle("is-active", k === activeCmdKey);
+      });
+    }
+
+    // Example file loading
+    async function loadExample(filename) {
+      currentFile = filename;
+      fileLabel.textContent = filename;
+      mobileFileSelect.value = filename;
+      document.querySelectorAll(".file-item").forEach((item) => {
+        item.classList.toggle("is-active", item.getAttribute("data-file") === filename);
+      });
+
+      const res = await fetch("/api/example", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ filename }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        errorLines = new Set();
+        editor.value = data.output;
+        editor.scrollTop = 0;
+        editor.scrollLeft = 0;
+        syncEditorVisuals();
+        syncScroll();
+        updateCursorPos();
+        stopPlayback();
+        lastHistory = null;
+        lastTelemetry = null;
+        chartTray.classList.remove("is-visible");
+        metricsStrip.classList.remove("is-visible");
+        trajEmpty.style.display = "flex";
+        trajFullWrap.style.display = "none";
+      }
+    }
+
+    document.querySelectorAll(".file-item").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const f = btn.getAttribute("data-file");
+        await loadExample(f);
+        await runAction("check");
+      });
+    });
+
+    mobileFileSelect.addEventListener("change", async () => {
+      await loadExample(mobileFileSelect.value);
+      await runAction("check");
+    });
+
+    const flightCanvas = document.getElementById("flightCanvas");
+    const playPauseBtn = document.getElementById("playPauseBtn");
+    const resetAnimBtn = document.getElementById("resetAnimBtn");
+    const simScrubber = document.getElementById("simScrubber");
+    const pbTimeEl = document.getElementById("pbTime");
+
+    let lastTelemetry = null;
+    let playbackProgress = 0; // 0..1
+    let isPlaying = false;
+    let playbackSpeed = 1;
+    let rafId = null;
+    let lastFrameTs = 0;
+    let visualClock = 0;
+    const prefersReducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    function stopPlayback() {
+      isPlaying = false;
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+      playPauseBtn.textContent = playbackProgress >= 0.999 ? "Replay" : "Play";
+      playPauseBtn.classList.remove("is-playing");
+    }
+
+    function sampleAt(history, progress) {
+      if (!history || history.length === 0) return null;
+      const p = Math.max(0, Math.min(1, progress));
+      const f = p * (history.length - 1);
+      const i0 = Math.floor(f);
+      const i1 = Math.min(history.length - 1, i0 + 1);
+      const a = f - i0;
+      const s0 = history[i0];
+      const s1 = history[i1];
+      const lerp = (u, v) => (u ?? 0) + ((v ?? u ?? 0) - (u ?? 0)) * a;
+      return {
+        idx: i0,
+        t: lerp(s0.t, s1.t),
+        posX: s0.posX !== undefined ? lerp(s0.posX, s1.posX) : 0,
+        posY: lerp(s0.posY, s1.posY),
+        velX: s0.velX !== undefined ? lerp(s0.velX, s1.velX) : 0,
+        velY: lerp(s0.velY, s1.velY),
+        speed: lerp(s0.speed, s1.speed),
+        pitchRad: s0.pitchRad !== undefined ? lerp(s0.pitchRad, s1.pitchRad) : 0,
+        mass: s0.mass !== undefined ? lerp(s0.mass, s1.mass) : undefined,
+        rotorSpeed: s0.rotorSpeed !== undefined ? lerp(s0.rotorSpeed, s1.rotorSpeed) : undefined,
+      };
+    }
+
+    function drawHudBox(ctx, x, y, rows) {
+      ctx.save();
+      ctx.font = '11px "JetBrains Mono", monospace';
+      const padX = 10, padY = 8, lineH = 16;
+      const maxW = Math.max(...rows.map((r) => ctx.measureText(r.label + " " + r.val).width)) + padX * 2 + 8;
+      const h = rows.length * lineH + padY * 2 - 2;
+      ctx.fillStyle = "rgba(10, 13, 19, 0.84)";
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.1)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.roundRect(x, y, maxW, h, 5);
+      ctx.fill();
+      ctx.stroke();
+
+      rows.forEach((r, i) => {
+        const ry = y + padY + i * lineH + 10;
+        ctx.fillStyle = "#6e7b8e";
+        ctx.textAlign = "left";
+        ctx.fillText(r.label, x + padX, ry);
+        ctx.fillStyle = r.color || "#e8ecf2";
+        ctx.textAlign = "right";
+        ctx.fillText(r.val, x + maxW - padX, ry);
+      });
+      ctx.restore();
+    }
+
+    function drawAttitudeDial(ctx, cx, cy, r, pitchRad) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.fillStyle = "#0a0e16";
+      ctx.fill();
+      ctx.save();
+      ctx.clip();
+
+      // Rotating horizon ball driven by real quaternion pitch angle
+      ctx.translate(cx, cy);
+      ctx.rotate(-pitchRad);
+      ctx.fillStyle = "rgba(56, 163, 216, 0.22)";
+      ctx.fillRect(-r * 1.6, -r * 1.6, r * 3.2, r * 1.6);
+      ctx.fillStyle = "rgba(120, 92, 62, 0.22)";
+      ctx.fillRect(-r * 1.6, 0, r * 3.2, r * 1.6);
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.55)";
+      ctx.lineWidth = 1.25;
+      ctx.beginPath();
+      ctx.moveTo(-r, 0);
+      ctx.lineTo(r, 0);
+      ctx.stroke();
+      // Pitch ticks
+      ctx.strokeStyle = "rgba(255,255,255,0.28)";
+      ctx.lineWidth = 1;
+      for (const deg of [-30, -15, 15, 30]) {
+        const dy = -(deg / 45) * (r * 0.72);
+        const tw = Math.abs(deg) === 30 ? 9 : 5;
+        ctx.beginPath();
+        ctx.moveTo(-tw, dy);
+        ctx.lineTo(tw, dy);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // Fixed aircraft reticle
+      ctx.strokeStyle = "#fbbf24";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(cx - 10, cy);
+      ctx.lineTo(cx - 3, cy);
+      ctx.moveTo(cx + 3, cy);
+      ctx.lineTo(cx + 10, cy);
+      ctx.stroke();
+      ctx.fillStyle = "#fbbf24";
+      ctx.beginPath();
+      ctx.arc(cx, cy, 1.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = "rgba(255,255,255,0.16)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.fillStyle = "#6e7b8e";
+      ctx.font = '9.5px "JetBrains Mono", monospace';
+      ctx.textAlign = "center";
+      ctx.fillText("PITCH", cx, cy + r + 12);
+      ctx.restore();
+    }
+
+    function drawFlightViewport(history, telemetry, progress) {
+      if (!history || history.length < 2 || !telemetry) return;
+      const rect = flightCanvas.getBoundingClientRect();
+      if (rect.width < 30 || rect.height < 30) return;
+
+      const dpr = window.devicePixelRatio || 1;
+      flightCanvas.width = Math.round(rect.width * dpr);
+      flightCanvas.height = Math.round(rect.height * dpr);
+      const ctx = flightCanvas.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const w = rect.width;
+      const h = rect.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const cur = sampleAt(history, progress);
+      if (!cur) return;
+      const maxT = Math.max(1e-6, history[history.length - 1].t);
+      const kind = telemetry.modelKind || "body";
+
+      // Update scrubber + time readout
+      simScrubber.value = String(Math.round(progress * 1000));
+      pbTimeEl.textContent = `${cur.t.toFixed(2)} / ${maxT.toFixed(2)} s`;
+
+      if (kind === "rocket" || kind === "body") {
+        const xs = history.map((p) => p.posX ?? 0);
+        const ys = history.map((p) => p.posY);
+        const minX = Math.min(0, ...xs);
+        const maxX = Math.max(minX + 10, ...xs);
+        const minY = Math.min(0, ...ys);
+        const maxY = Math.max(minY + 10, ...ys);
+        const padX = 56, padR = 36, padT = 38, padB = 38;
+        const pw = w - padX - padR;
+        const ph = h - padT - padB;
+        const spanX = (maxX - minX) * 1.18;
+        const spanY = (maxY - minY) * 1.24;
+        const scale = Math.min(pw / Math.max(1e-3, spanX), ph / Math.max(1e-3, spanY));
+        const usedW = spanX * scale;
+        const originX = padX + (pw - usedW) / 2 + Math.abs(minX) * scale + usedW * 0.06;
+        const toX = (vx) => originX + vx * scale;
+        const toY = (vy) => h - padB - (vy - minY) * scale;
+
+        // Coordinate grid
+        ctx.strokeStyle = "rgba(255,255,255,0.05)";
+        ctx.lineWidth = 1;
+        ctx.font = '10px "JetBrains Mono", monospace';
+        const yStepCount = 4;
+        for (let i = 0; i <= yStepCount; i++) {
+          const val = minY + ((maxY - minY) * i) / yStepCount;
+          const sy = Math.round(toY(val)) + 0.5;
+          ctx.beginPath();
+          ctx.moveTo(padX - 6, sy);
+          ctx.lineTo(w - padR, sy);
+          ctx.stroke();
+          ctx.fillStyle = "#5c677a";
+          ctx.textAlign = "right";
+          ctx.fillText(`${Math.round(val)}m`, padX - 10, sy + 3);
+        }
+
+        // Ground datum + downrange X-axis markers
+        const gy = toY(0);
+        if (gy <= h - 8 && gy >= 10) {
+          ctx.strokeStyle = "rgba(148,163,184,0.34)";
+          ctx.lineWidth = 1.25;
+          ctx.beginPath();
+          ctx.moveTo(padX - 8, gy);
+          ctx.lineTo(w - padR, gy);
+          ctx.stroke();
+
+          ctx.fillStyle = "#5c677a";
+          ctx.font = '9.5px "JetBrains Mono", monospace';
+          const xStart = Math.round(minX);
+          const xEnd = Math.round(maxX);
+          const xTicks = xEnd > xStart ? [xStart, Math.round((xStart + xEnd) / 2), xEnd] : [xStart];
+          ctx.textAlign = "center";
+          for (const xv of xTicks) {
+            const sx = toX(xv);
+            if (sx < padX || sx > w - padR + 8) continue;
+            ctx.beginPath();
+            ctx.moveTo(sx, gy);
+            ctx.lineTo(sx, gy + 4);
+            ctx.stroke();
+            ctx.fillText(`${xv}m`, sx, Math.min(h - 6, gy + 14));
+          }
+        }
+
+        // Subtle starfield / high-altitude reference ticks for rocket
+        if (kind === "rocket") {
+          ctx.fillStyle = "rgba(255,255,255,0.22)";
+          for (let i = 0; i < 18; i++) {
+            const sx = ((i * 193) % Math.floor(w - 20)) + 10;
+            const sy = ((i * 97) % Math.floor(h * 0.58)) + 8;
+            ctx.fillRect(sx, sy, 1.5, 1.5);
+          }
+        }
+
+        // Future path (dashed muted)
+        ctx.save();
+        ctx.strokeStyle = "rgba(255,255,255,0.14)";
+        ctx.setLineDash([4, 4]);
+        ctx.lineWidth = 1.25;
+        ctx.beginPath();
+        history.forEach((p, idx) => {
+          const px = toX(p.posX ?? 0);
+          const py = toY(p.posY);
+          if (idx === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        });
+        ctx.stroke();
+        ctx.restore();
+
+        // Active trajectory trail with subtle glow
+        const cx = toX(cur.posX);
+        const cy = toY(cur.posY);
+        ctx.save();
+        ctx.strokeStyle = kind === "rocket" ? "rgba(56,163,216,0.28)" : "rgba(52,211,153,0.28)";
+        ctx.lineWidth = 6;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        for (let i = 0; i <= cur.idx; i++) {
+          const px = toX(history[i].posX ?? 0);
+          const py = toY(history[i].posY);
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.lineTo(cx, cy);
+        ctx.stroke();
+
+        ctx.strokeStyle = kind === "rocket" ? "#38a3d8" : "#34d399";
+        ctx.lineWidth = 2.25;
+        ctx.stroke();
+        ctx.restore();
+
+        // Velocity vector arrow
+        const vLen = Math.min(44, Math.max(12, cur.speed * 0.42));
+        if (cur.speed > 0.5) {
+          const vxN = cur.velX / cur.speed;
+          const vyN = -cur.velY / cur.speed;
+          const ax = cx + vxN * vLen;
+          const ay = cy + vyN * vLen;
+          ctx.strokeStyle = "#34d399";
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.lineTo(ax, ay);
+          ctx.stroke();
+          const ang = Math.atan2(vyN, vxN);
+          ctx.fillStyle = "#34d399";
+          ctx.beginPath();
+          ctx.moveTo(ax, ay);
+          ctx.lineTo(ax - Math.cos(ang - 0.5) * 6, ay - Math.sin(ang - 0.5) * 6);
+          ctx.lineTo(ax - Math.cos(ang + 0.5) * 6, ay - Math.sin(ang + 0.5) * 6);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        if (kind === "rocket") {
+          // Crosshair drop line to ground
+          ctx.save();
+          ctx.strokeStyle = "rgba(56,163,216,0.18)";
+          ctx.setLineDash([2, 3]);
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.lineTo(cx, gy);
+          ctx.stroke();
+          ctx.restore();
+
+          // Sleek 6-DoF rocket silhouette rotated by REAL quaternion pitch
+          const pitch = cur.pitchRad || 0;
+          const burning = cur.mass === undefined || cur.mass > 420.01;
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(-pitch);
+
+          // Exhaust plume during active burn
+          if (burning) {
+            const flicker = 0.86 + 0.28 * Math.sin(visualClock * 38);
+            const plumeLen = (24 + Math.min(18, cur.speed * 0.16)) * flicker;
+            const pg = ctx.createLinearGradient(0, 14, 0, 14 + plumeLen);
+            pg.addColorStop(0, "rgba(255,248,220,0.95)");
+            pg.addColorStop(0.32, "rgba(251,146,60,0.85)");
+            pg.addColorStop(0.75, "rgba(56,163,216,0.4)");
+            pg.addColorStop(1, "rgba(56,163,216,0)");
+            ctx.fillStyle = pg;
+            ctx.beginPath();
+            ctx.moveTo(-4.5, 13);
+            ctx.lineTo(0, 14 + plumeLen);
+            ctx.lineTo(4.5, 13);
+            ctx.closePath();
+            ctx.fill();
+          }
+
+          // Delta fins
+          ctx.fillStyle = "#64748b";
+          ctx.beginPath();
+          ctx.moveTo(-4.5, 4);
+          ctx.lineTo(-10, 12);
+          ctx.lineTo(-4.5, 12);
+          ctx.closePath();
+          ctx.fill();
+          ctx.beginPath();
+          ctx.moveTo(4.5, 4);
+          ctx.lineTo(10, 12);
+          ctx.lineTo(4.5, 12);
+          ctx.closePath();
+          ctx.fill();
+
+          // Fuselage
+          ctx.fillStyle = "#e2e8f0";
+          ctx.beginPath();
+          ctx.moveTo(0, -18);
+          ctx.quadraticCurveTo(5.2, -9, 4.8, 11);
+          ctx.lineTo(-4.8, 11);
+          ctx.quadraticCurveTo(-5.2, -9, 0, -18);
+          ctx.closePath();
+          ctx.fill();
+
+          // Nose accent band
+          ctx.fillStyle = "#38a3d8";
+          ctx.fillRect(-4.6, -4, 9.2, 3);
+
+          // Engine nozzle
+          ctx.fillStyle = "#334155";
+          ctx.fillRect(-3.6, 11, 7.2, 2.8);
+          ctx.restore();
+
+          // Live HUD & Attitude Pitch Dial
+          const pitchDeg = (pitch * 180) / Math.PI;
+          drawHudBox(ctx, 14, 12, [
+            { label: "ALT", val: `${cur.posY.toFixed(1)} m`, color: "#6cc4ea" },
+            { label: "VEL", val: `${cur.speed.toFixed(1)} m/s`, color: "#34d399" },
+            { label: "PITCH", val: `${pitchDeg.toFixed(1)}°`, color: "#fbbf24" },
+            ...(cur.mass !== undefined ? [{ label: "MASS", val: `${cur.mass.toFixed(1)} kg`, color: "#e8ecf2" }] : []),
+          ]);
+          drawAttitudeDial(ctx, w - 48, 52, 29, pitch);
+        } else {
+          // Reference body marker + axis projections
+          ctx.save();
+          ctx.strokeStyle = "rgba(56,163,216,0.2)";
+          ctx.setLineDash([2, 3]);
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.lineTo(cx, gy);
+          ctx.moveTo(cx, cy);
+          ctx.lineTo(padX - 6, cy);
+          ctx.stroke();
+          ctx.restore();
+
+          ctx.fillStyle = "rgba(56,163,216,0.25)";
+          ctx.beginPath();
+          ctx.arc(cx, cy, 13, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#38a3d8";
+          ctx.strokeStyle = "#f1f5f9";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(cx, cy, 6, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          drawHudBox(ctx, 14, 12, [
+            { label: "POS X", val: `${cur.posX.toFixed(1)} m`, color: "#e8ecf2" },
+            { label: "POS Y", val: `${cur.posY.toFixed(1)} m`, color: "#6cc4ea" },
+            { label: "SPEED", val: `${cur.speed.toFixed(1)} m/s`, color: "#34d399" },
+          ]);
+        }
+      } else {
+        // Quadcopter PID Hover Viewport
+        const target = telemetry.targetAlt !== undefined ? telemetry.targetAlt : 10.0;
+        const ys = history.map((p) => p.posY);
+        const minY = Math.min(0, ...ys);
+        const maxY = Math.max(target * 1.35, ...ys);
+        const padL = 54, padR = 32, padT = 26, padB = 34;
+        const ph = h - padT - padB;
+        const toY = (vy) => h - padB - ((vy - minY) / Math.max(1e-3, maxY - minY)) * ph;
+
+        // Horizontal altitude grid
+        ctx.strokeStyle = "rgba(255,255,255,0.05)";
+        ctx.lineWidth = 1;
+        ctx.font = '10px "JetBrains Mono", monospace';
+        for (let i = 0; i <= 4; i++) {
+          const v = minY + ((maxY - minY) * i) / 4;
+          const sy = Math.round(toY(v)) + 0.5;
+          ctx.beginPath();
+          ctx.moveTo(padL, sy);
+          ctx.lineTo(w - padR, sy);
+          ctx.stroke();
+          ctx.fillStyle = "#5c677a";
+          ctx.textAlign = "right";
+          ctx.fillText(`${v.toFixed(1)}m`, padL - 8, sy + 3);
+        }
+
+        // Ground landing pad
+        const gy = toY(0);
+        ctx.strokeStyle = "rgba(148,163,184,0.38)";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(padL, gy);
+        ctx.lineTo(w - padR, gy);
+        ctx.stroke();
+
+        // Target setpoint line
+        const ty = toY(target);
+        ctx.save();
+        ctx.strokeStyle = "rgba(251,191,36,0.75)";
+        ctx.setLineDash([6, 4]);
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(padL, ty);
+        ctx.lineTo(w - padR, ty);
+        ctx.stroke();
+        ctx.restore();
+        ctx.fillStyle = "#fbbf24";
+        ctx.font = '10px "JetBrains Mono", monospace';
+        ctx.textAlign = "right";
+        ctx.fillText(`TARGET ${target.toFixed(1)}m`, w - padR, ty - 6);
+
+        // Future path (dashed muted)
+        ctx.save();
+        ctx.strokeStyle = "rgba(255,255,255,0.14)";
+        ctx.setLineDash([4, 4]);
+        ctx.lineWidth = 1.25;
+        ctx.beginPath();
+        history.forEach((p, idx) => {
+          const px = padL + (w - padL - padR) * (0.14 + 0.72 * (idx / (history.length - 1)));
+          const py = toY(p.posY);
+          if (idx === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        });
+        ctx.stroke();
+        ctx.restore();
+
+        // Live altitude trace with subtle glow sweeping across the viewport
+        const craftX = padL + (w - padL - padR) * (0.14 + 0.72 * progress);
+        const craftY = toY(cur.posY);
+
+        ctx.save();
+        ctx.strokeStyle = "rgba(56,163,216,0.24)";
+        ctx.lineWidth = 5.5;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        for (let i = 0; i <= cur.idx; i++) {
+          const px = padL + (w - padL - padR) * (0.14 + 0.72 * (i / (history.length - 1)));
+          const py = toY(history[i].posY);
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.lineTo(craftX, craftY);
+        ctx.stroke();
+
+        ctx.strokeStyle = "#38a3d8";
+        ctx.lineWidth = 2.1;
+        ctx.stroke();
+        ctx.restore();
+
+        // Vertical error bar + numeric Δerr tag between craft and target
+        const err = target - cur.posY;
+        if (Math.abs(err) > 0.08) {
+          const bx = craftX + 34;
+          ctx.strokeStyle = "rgba(251,191,36,0.65)";
+          ctx.lineWidth = 1.25;
+          ctx.beginPath();
+          ctx.moveTo(bx, craftY);
+          ctx.lineTo(bx, ty);
+          ctx.moveTo(bx - 3, craftY);
+          ctx.lineTo(bx + 3, craftY);
+          ctx.moveTo(bx - 3, ty);
+          ctx.lineTo(bx + 3, ty);
+          ctx.stroke();
+          ctx.fillStyle = "#fbbf24";
+          ctx.font = '9.5px "JetBrains Mono", monospace';
+          ctx.textAlign = "left";
+          ctx.fillText(`${err >= 0 ? "+" : ""}${err.toFixed(2)}m`, bx + 6, (craftY + ty) / 2 + 3);
+        }
+
+        // Vertical velocity vector arrow on craft
+        if (Math.abs(cur.velY) > 0.12) {
+          const vzLen = Math.max(-36, Math.min(36, -cur.velY * 5.2));
+          const ay = craftY + vzLen;
+          const dir = vzLen < 0 ? -1 : 1;
+          ctx.strokeStyle = "#34d399";
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(craftX, craftY);
+          ctx.lineTo(craftX, ay);
+          ctx.stroke();
+          ctx.fillStyle = "#34d399";
+          ctx.beginPath();
+          ctx.moveTo(craftX, ay);
+          ctx.lineTo(craftX - 3.5, ay - dir * 5);
+          ctx.lineTo(craftX + 3.5, ay - dir * 5);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        // Animated quadcopter craft (level hover with tiny micro-stabilization shimmer)
+        const rpmNorm = Math.max(0.4, Math.min(1.8, (cur.rotorSpeed ?? 70) / 80));
+        const microLevel = 0.012 * Math.sin(visualClock * 7.5);
+        ctx.save();
+        ctx.translate(craftX, craftY);
+        ctx.rotate(microLevel);
+
+        // Subtle rotor downwash
+        for (const rx of [-22, 22]) {
+          const dg = ctx.createLinearGradient(rx, -4, rx, 24);
+          dg.addColorStop(0, `rgba(56,163,216,${0.26 * Math.min(1.2, rpmNorm)})`);
+          dg.addColorStop(1, "rgba(56,163,216,0)");
+          ctx.fillStyle = dg;
+          ctx.beginPath();
+          ctx.moveTo(rx - 9, -2);
+          ctx.lineTo(rx - 14, 24);
+          ctx.lineTo(rx + 14, 24);
+          ctx.lineTo(rx + 9, -2);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        // Landing skids
+        ctx.strokeStyle = "#64748b";
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(-10, 4);
+        ctx.lineTo(-14, 11);
+        ctx.lineTo(-20, 11);
+        ctx.moveTo(10, 4);
+        ctx.lineTo(14, 11);
+        ctx.lineTo(20, 11);
+        ctx.stroke();
+
+        // Carbon arm frame
+        ctx.strokeStyle = "#cbd5e1";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(-24, 0);
+        ctx.lineTo(24, 0);
+        ctx.stroke();
+
+        // Center flight controller pod
+        ctx.fillStyle = "#e2e8f0";
+        ctx.beginPath();
+        ctx.roundRect(-8, -5, 16, 10, 3);
+        ctx.fill();
+        ctx.fillStyle = "#38a3d8";
+        ctx.beginPath();
+        ctx.arc(0, 0, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Spinning rotor blur discs
+        for (const rx of [-22, 22]) {
+          ctx.fillStyle = "#334155";
+          ctx.fillRect(rx - 2.5, -5.5, 5, 5.5);
+          const span = 12 + 3 * Math.sin(visualClock * 26 * rpmNorm + rx);
+          ctx.strokeStyle = "rgba(126,208,246,0.9)";
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.moveTo(rx - span, -6.5);
+          ctx.lineTo(rx + span, -6.5);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        drawHudBox(ctx, 14, 12, [
+          { label: "ALT", val: `${cur.posY.toFixed(2)} m`, color: "#6cc4ea" },
+          { label: "ERR", val: `${err >= 0 ? "+" : ""}${err.toFixed(2)} m`, color: "#fbbf24" },
+          { label: "VZ", val: `${cur.velY.toFixed(2)} m/s`, color: "#34d399" },
+          ...(cur.rotorSpeed !== undefined ? [{ label: "ROTOR", val: `${cur.rotorSpeed.toFixed(1)} rad/s`, color: "#e8ecf2" }] : []),
+        ]);
+      }
+    }
+
+    // Dual-axis DPR-scaled canvas chart with interactive crosshair tooltip + playhead
+    function drawPlot(canvas, tooltip, history, hoverIdx, playProgress = null) {
+      if (!history || history.length < 2) return;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width < 20 || rect.height < 20) return;
+
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+      const ctx = canvas.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const w = rect.width;
+      const h = rect.height;
+      const padL = 56, padR = 54, padT = 18, padB = 26;
+      const pw = w - padL - padR;
+      const ph = h - padT - padB;
+
+      ctx.clearRect(0, 0, w, h);
+
+      const minY = Math.min(...history.map((p) => p.posY));
+      const maxY = Math.max(...history.map((p) => p.posY));
+      const spanY = Math.max(1e-6, maxY - minY);
+      const minV = Math.min(...history.map((p) => p.velY));
+      const maxV = Math.max(...history.map((p) => p.velY));
+      const spanV = Math.max(1e-6, maxV - minV);
+      const maxT = Math.max(1e-6, history[history.length - 1].t);
+
+      // Horizontal hairline grid + dual axes labels
+      ctx.strokeStyle = "rgba(255,255,255,0.065)";
+      ctx.lineWidth = 1;
+      ctx.font = '10.5px "JetBrains Mono", monospace';
+      for (let i = 0; i <= 4; i++) {
+        const y = Math.round(padT + (ph * i) / 4) + 0.5;
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(w - padR, y);
+        ctx.stroke();
+
+        const valY = maxY - (spanY * i) / 4;
+        ctx.fillStyle = "#6e7b8e";
+        ctx.textAlign = "right";
+        ctx.fillText(valY.toFixed(1), padL - 8, y + 3.5);
+
+        const valV = maxV - (spanV * i) / 4;
+        ctx.fillStyle = "rgba(52,211,153,0.72)";
+        ctx.textAlign = "left";
+        ctx.fillText(valV.toFixed(1), w - padR + 8, y + 3.5);
+      }
+
+      // Target setpoint line on quadcopter chart
+      if (lastTelemetry && lastTelemetry.modelKind === "quadcopter" && lastTelemetry.targetAlt !== undefined) {
+        const tgt = lastTelemetry.targetAlt;
+        if (tgt >= minY && tgt <= maxY) {
+          const ty = padT + ph - ((tgt - minY) / spanY) * ph;
+          ctx.save();
+          ctx.strokeStyle = "rgba(251,191,36,0.45)";
+          ctx.setLineDash([4, 4]);
+          ctx.beginPath();
+          ctx.moveTo(padL, ty);
+          ctx.lineTo(w - padR, ty);
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      // X-axis ticks
+      ctx.fillStyle = "#6e7b8e";
+      const xTicks = 4;
+      for (let i = 0; i <= xTicks; i++) {
+        const tx = padL + (pw * i) / xTicks;
+        const tv = (maxT * i) / xTicks;
+        ctx.textAlign = i === 0 ? "left" : i === xTicks ? "right" : "center";
+        ctx.fillText(`${tv.toFixed(1)}s`, tx, h - 8);
+      }
+
+      // Subtle area under position curve
+      const grad = ctx.createLinearGradient(0, padT, 0, padT + ph);
+      grad.addColorStop(0, "rgba(56,163,216,0.18)");
+      grad.addColorStop(1, "rgba(56,163,216,0.0)");
+      ctx.beginPath();
+      history.forEach((p, idx) => {
+        const x = padL + (p.t / maxT) * pw;
+        const y = padT + ph - ((p.posY - minY) / spanY) * ph;
+        if (idx === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.lineTo(padL + pw, padT + ph);
+      ctx.lineTo(padL, padT + ph);
+      ctx.closePath();
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      // Position Y series
+      ctx.strokeStyle = "#38a3d8";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      history.forEach((p, idx) => {
+        const x = padL + (p.t / maxT) * pw;
+        const y = padT + ph - ((p.posY - minY) / spanY) * ph;
+        if (idx === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+
+      // Velocity Vy series (dashed emerald)
+      ctx.save();
+      ctx.strokeStyle = "#34d399";
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath();
+      history.forEach((p, idx) => {
+        const x = padL + (p.t / maxT) * pw;
+        const y = padT + ph - ((p.velY - minV) / spanV) * ph;
+        if (idx === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+      ctx.restore();
+
+      // Synced playback cursor line
+      if (playProgress !== null && hoverIdx === null) {
+        const px = padL + Math.max(0, Math.min(1, playProgress)) * pw;
+        ctx.strokeStyle = "rgba(255,255,255,0.28)";
+        ctx.lineWidth = 1.25;
+        ctx.beginPath();
+        ctx.moveTo(px, padT);
+        ctx.lineTo(px, padT + ph);
+        ctx.stroke();
+      }
+
+      // Hover crosshair + tooltip
+      if (hoverIdx !== null && history[hoverIdx]) {
+        const pt = history[hoverIdx];
+        const x = padL + (pt.t / maxT) * pw;
+        const yP = padT + ph - ((pt.posY - minY) / spanY) * ph;
+        const yV = padT + ph - ((pt.velY - minV) / spanV) * ph;
+
+        ctx.strokeStyle = "rgba(255,255,255,0.28)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(x, padT);
+        ctx.lineTo(x, padT + ph);
+        ctx.stroke();
+
+        ctx.fillStyle = "#38a3d8";
+        ctx.beginPath();
+        ctx.arc(x, yP, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#34d399";
+        ctx.beginPath();
+        ctx.arc(x, yV, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        tooltip.innerHTML =
+          `t  ${pt.t.toFixed(2)} s<br>` +
+          `<span style="color:#6cc4ea">Y  ${pt.posY.toFixed(2)} m</span><br>` +
+          `<span style="color:#34d399">Vy ${pt.velY.toFixed(2)} m/s</span>`;
+        tooltip.classList.add("is-visible");
+      } else {
+        tooltip.classList.remove("is-visible");
+      }
+    }
+
+    function tickAnimation(ts) {
+      if (!isPlaying || !lastHistory || !lastTelemetry) return;
+      if (!lastFrameTs) lastFrameTs = ts;
+      const dtSec = Math.min(0.05, (ts - lastFrameTs) / 1000);
+      lastFrameTs = ts;
+      visualClock += dtSec;
+
+      const simDuration = Math.max(0.5, lastHistory[lastHistory.length - 1].t);
+      // Scale playback nicely so 10s sims play in ~6.5s at 1x
+      const durationOnScreen = Math.min(9, Math.max(3.5, simDuration * 0.65));
+      playbackProgress = Math.min(1, playbackProgress + (dtSec * playbackSpeed) / durationOnScreen);
+
+      if (document.getElementById("panelTrajectory").classList.contains("is-active")) {
+        drawFlightViewport(lastHistory, lastTelemetry, playbackProgress);
+        drawPlot(canvasFull, tooltipFull, lastHistory, null, playbackProgress);
+      }
+
+      if (playbackProgress >= 1) {
+        stopPlayback();
+        return;
+      }
+      rafId = requestAnimationFrame(tickAnimation);
+    }
+
+    function startPlayback(fromStart = false) {
+      if (!lastHistory || !lastTelemetry) return;
+      if (fromStart || playbackProgress >= 0.999) playbackProgress = 0;
+      if (prefersReducedMotion) {
+        playbackProgress = 1;
+        drawFlightViewport(lastHistory, lastTelemetry, playbackProgress);
+        drawPlot(canvasFull, tooltipFull, lastHistory, null, playbackProgress);
+        stopPlayback();
+        return;
+      }
+      isPlaying = true;
+      lastFrameTs = 0;
+      playPauseBtn.textContent = "Pause";
+      playPauseBtn.classList.add("is-playing");
+      if (rafId !== null) cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(tickAnimation);
+    }
+
+    playPauseBtn.addEventListener("click", () => {
+      if (isPlaying) stopPlayback();
+      else startPlayback(playbackProgress >= 0.999);
+    });
+
+    resetAnimBtn.addEventListener("click", () => {
+      stopPlayback();
+      playbackProgress = 0;
+      if (lastHistory && lastTelemetry) {
+        drawFlightViewport(lastHistory, lastTelemetry, playbackProgress);
+        drawPlot(canvasFull, tooltipFull, lastHistory, null, playbackProgress);
+      }
+    });
+
+    simScrubber.addEventListener("input", () => {
+      if (!lastHistory || !lastTelemetry) return;
+      if (isPlaying) stopPlayback();
+      playbackProgress = Number(simScrubber.value) / 1000;
+      drawFlightViewport(lastHistory, lastTelemetry, playbackProgress);
+      drawPlot(canvasFull, tooltipFull, lastHistory, null, playbackProgress);
+    });
+
+    document.querySelectorAll(".pb-spd").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        playbackSpeed = Number(btn.getAttribute("data-spd")) || 1;
+        document.querySelectorAll(".pb-spd").forEach((b) => b.classList.toggle("is-active", b === btn));
+      });
+    });
+
+    function bindPlotHover(canvas, tooltip, isFull) {
+      canvas.addEventListener("mousemove", (e) => {
+        if (!lastHistory || lastHistory.length < 2) return;
+        const rect = canvas.getBoundingClientRect();
+        const padL = 56, padR = 54;
+        const pw = rect.width - padL - padR;
+        const rel = Math.max(0, Math.min(1, (e.clientX - rect.left - padL) / Math.max(1, pw)));
+        const idx = Math.round(rel * (lastHistory.length - 1));
+        drawPlot(canvas, tooltip, lastHistory, idx, isFull ? playbackProgress : null);
+      });
+      canvas.addEventListener("mouseleave", () => {
+        if (lastHistory) drawPlot(canvas, tooltip, lastHistory, null, isFull ? playbackProgress : null);
+      });
+    }
+
+    bindPlotHover(canvasMini, tooltipMini, false);
+    bindPlotHover(canvasFull, tooltipFull, true);
+
+    window.addEventListener("resize", () => {
+      if (lastHistory) {
+        drawPlot(canvasMini, tooltipMini, lastHistory, null, null);
+        if (document.getElementById("panelTrajectory").classList.contains("is-active")) {
+          drawFlightViewport(lastHistory, lastTelemetry, playbackProgress);
+          drawPlot(canvasFull, tooltipFull, lastHistory, null, playbackProgress);
+        }
+      }
+    });
+
+    function populateTelemetry(telemetry) {
+      if (!telemetry) {
+        stopPlayback();
+        metricsStrip.classList.remove("is-visible");
+        chartTray.classList.remove("is-visible");
+        return;
+      }
+      const simT = telemetry.ticks * telemetry.dt;
+      document.getElementById("mSimTime").innerHTML = `${simT.toFixed(2)}<span class="metric-unit">s</span>`;
+      document.getElementById("mElapsed").innerHTML = `${telemetry.elapsedMs.toFixed(1)}<span class="metric-unit">ms</span>`;
+      document.getElementById("mEntities").textContent = String(telemetry.entities);
+      document.getElementById("mHash").textContent = telemetry.sha256.slice(0, 10);
+      metricsStrip.classList.add("is-visible");
+
+      const history = telemetry.altitudeHistory;
+      if (history && history.length > 1) {
+        lastHistory = history;
+        lastTelemetry = telemetry;
+        chartTray.classList.add("is-visible");
+        trajEmpty.style.display = "none";
+        trajFullWrap.style.display = "flex";
+
+        const kindLabel =
+          telemetry.modelKind === "rocket"
+            ? "6-DoF ascent & attitude"
+            : telemetry.modelKind === "quadcopter"
+              ? "PID hover stabilization"
+              : "2D ballistic trajectory";
+        document.getElementById("trajTitle").textContent = `${currentFile} · ${kindLabel}`;
+
+        const peakAlt = Math.max(...history.map((p) => p.posY));
+        const finalAlt = history[history.length - 1].posY;
+        const peakSpeed = Math.max(...history.map((p) => p.speed));
+        const duration = history[history.length - 1].t;
+        document.getElementById("tPeakAlt").innerHTML = `${peakAlt.toFixed(2)}<span class="metric-unit">m</span>`;
+        document.getElementById("tFinalAlt").innerHTML = `${finalAlt.toFixed(2)}<span class="metric-unit">m</span>`;
+        document.getElementById("tPeakSpeed").innerHTML = `${peakSpeed.toFixed(2)}<span class="metric-unit">m/s</span>`;
+        if (typeof telemetry.maxQuatDrift === "number") {
+          document.getElementById("tFourthLabel").textContent = "Max quat drift";
+          document.getElementById("tDuration").textContent = telemetry.maxQuatDrift.toExponential(2);
+        } else {
+          document.getElementById("tFourthLabel").textContent = "Duration";
+          document.getElementById("tDuration").innerHTML = `${duration.toFixed(2)}<span class="metric-unit">s</span>`;
+        }
+
+        // Auto-open the live visual viewport on Run Simulation
+        switchTab("trajectory");
+        requestAnimationFrame(() => {
+          drawPlot(canvasMini, tooltipMini, history, null, null);
+          startPlayback(true);
+        });
+      } else {
+        stopPlayback();
+        lastHistory = null;
+        lastTelemetry = null;
+        chartTray.classList.remove("is-visible");
+        trajEmpty.style.display = "flex";
+        trajFullWrap.style.display = "none";
+      }
+    }
+
+    async function runAction(command, extra = {}) {
+      const cmdKey = extra.llvm ? "emit-ir-llvm" : command;
+      setActiveCommand(cmdKey);
+
+      const buttons = document.querySelectorAll("[data-cmd]");
+      buttons.forEach((b) => { b.disabled = true; });
+      statusLabel.className = "state-label is-run";
+      statusLabel.textContent = "Running…";
+
+      try {
+        const res = await fetch("/api/execute", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            filename: currentFile,
+            code: editor.value,
+            command,
+            fixed64: fixed64Mode,
+            ticks: Number(document.getElementById("ticksInput").value) || 1000,
+            entities: Number(document.getElementById("entitiesInput").value) || 64,
+            dt: Number(document.getElementById("dtInput").value) || 0.01,
+            ...extra,
+          }),
+        });
+        const data = await res.json();
+        if (data.formatted) {
+          editor.value = data.formatted;
+          syncEditorVisuals();
+        }
+        lastRawOutput = data.output || "";
+        statusLabel.className = `state-label ${data.success ? "is-ok" : "is-err"}`;
+        if (!data.success && Array.isArray(data.diagnostics) && data.diagnostics.length > 0) {
+          const errCount = data.diagnostics.filter((d) => d.severity === "error").length;
+          statusLabel.textContent = `${errCount} error${errCount === 1 ? "" : "s"}`;
+          errorLines = new Set(
+            data.diagnostics.flatMap((d) => (d.labels || []).map((l) => l.line)).concat(data.diagnostics.map((d) => d.line)),
+          );
+          renderGutter(editor.value.split("\n").length);
+          outputEl.classList.add("is-diags");
+          outputEl.innerHTML = renderDiagnosticsHtml(data.diagnostics, currentFile);
+          outputEl.querySelectorAll(".diag-loc").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              jumpToLineCol(Number(btn.getAttribute("data-line")) || 1, Number(btn.getAttribute("data-col")) || 1);
+            });
+          });
+          outputEl.querySelectorAll("[data-jump-file]").forEach((btn) => {
+            btn.addEventListener("click", async () => {
+              await loadExample(btn.getAttribute("data-jump-file"));
+              await runAction("check");
+            });
+          });
+        } else {
+          statusLabel.textContent = data.success ? "Passed" : "Error";
+          errorLines = new Set();
+          renderGutter(editor.value.split("\n").length);
+          outputEl.classList.remove("is-diags");
+          outputEl.innerHTML = formatConsoleOutput(lastRawOutput, command, data.success);
+        }
+        outputEl.scrollTop = 0;
+
+        if (command === "run" && data.success) {
+          populateTelemetry(data.telemetry);
+        } else {
+          metricsStrip.classList.remove("is-visible");
+          chartTray.classList.remove("is-visible");
+        }
+        if (command !== "run" || !data.success) {
+          switchTab("output");
+        }
+      } catch (err) {
+        lastRawOutput = String(err);
+        statusLabel.className = "state-label is-err";
+        statusLabel.textContent = "Request failed";
+        outputEl.classList.remove("is-diags");
+        outputEl.innerHTML = `<span class="out-err-head">${escapeHtml(lastRawOutput)}</span>`;
+      } finally {
+        buttons.forEach((b) => { b.disabled = false; });
+      }
+    }
+
+    document.querySelectorAll("[data-cmd]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const cmd = btn.getAttribute("data-cmd");
+        const llvm = btn.getAttribute("data-llvm") === "1";
+        runAction(cmd, llvm ? { llvm: true } : {});
+      });
+    });
+
+    document.getElementById("trajRunBtn").addEventListener("click", () => runAction("run"));
+
+    // Initial load
+    loadExample("rocket_6dof.aero").then(() => runAction("check"));
+  </script>
+</body>
+</html>
